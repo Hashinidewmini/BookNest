@@ -34,6 +34,7 @@ Current state: the app is still the unchanged template. `App.tsx` renders `NewAp
 ```sh
 npm start                  # Metro dev server (this machine has used port 8083)
 npm run android            # build, install, and launch on emulator/device
+npm run android:lite       # same, but only for the emulator's CPU type, using less RAM (use this on this PC)
 npm run lint               # ESLint (@react-native config)
 npm test                   # Jest (@react-native/jest-preset)
 npx jest __tests__/App.test.tsx        # single test file
@@ -70,3 +71,4 @@ The assignment requires a log of how AI was used. Maintain `AI_USAGE.md` in the 
 - `'gradlew.bat' is not recognized` during `run-android` means `NoDefaultCurrentDirectoryInExePath=1` is set in the shell. Clear it first: in PowerShell `Remove-Item Env:NoDefaultCurrentDirectoryInExePath`.
 - `InstallException: Failure calling service package: Broken pipe (32)` means the emulator's package manager is hung. Cold-boot it: `adb emu kill`, then `emulator -avd Medium_Phone_API_37.0 -no-snapshot-load`. `adb reboot` didn't fix it.
 - When testing with `adb shell pm ...` in PowerShell, don't pipe to `Select-Object -First`. Closing the pipe early can give a misleading broken-pipe error.
+- This PC has only 8 GB RAM. If the build fails with a clang crash (`unable to make temporary file`), or the emulator drops offline mid-build, memory has run out. Stop leftover Gradle daemons (`cd android; .\gradlew.bat --stop`), then build only for the emulator's CPU type (`x86_64`) with fewer workers: `npm run android:lite`. If Metro is already running, use `npm run android:lite -- --no-packager` so the CLI doesn't stop to ask about the port.

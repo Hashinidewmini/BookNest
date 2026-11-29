@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
+    "android:lite": "react-native run-android --port 8083 --active-arch-only --extra-params \"--max-workers=2\"",
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
