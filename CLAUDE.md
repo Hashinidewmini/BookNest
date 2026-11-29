@@ -8,7 +8,7 @@ BookNest is a React Native CLI app (not Expo) built for the IN3210 assignment. T
 
 The user is a beginner learning React Native. Explain every change in simple English: what changed, why, and how it fits into the app. Avoid unexplained jargon.
 
-Current state: the app is still the unchanged template. `App.tsx` renders `NewAppScreen`, and none of the libraries below are installed yet. Install each one as the feature that needs it is built.
+Current state: `src/theme`, the shared components in `src/components`, and React Navigation (`src/navigation`: AuthStack, MainTabs, HomeStack, all ParamLists in `types.ts`) exist. Screens are placeholders, and login is a temporary `IS_LOGGED_IN` boolean in `App.tsx`. Apart from Feather icons, React Navigation and the testing library, the libraries below aren't installed yet. Install each one as the feature that needs it is built.
 
 ## Stack (required)
 
