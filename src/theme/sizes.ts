@@ -1,0 +1,15 @@
+/** Fixed sizes that aren't spacing. */
+export const sizes = {
+  /** Minimum height/width of anything the user can tap (accessibility rule). */
+  minTouch: 44,
+  /** Visual height of a chip; hitSlop makes up the rest of minTouch. */
+  chipHeight: 32,
+  /** Thickness of borders on inputs and outlined buttons. */
+  borderWidth: 1,
+  icon: {
+    sm: 16,
+    md: 20,
+    lg: 24,
+    xl: 48,
+  },
+} as const;
