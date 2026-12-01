@@ -3,7 +3,7 @@ module.exports = {
   // Jest normally skips transforming node_modules. These packages ship modern
   // JS/TS that must be transformed, so they are let through.
   transformIgnorePatterns: [
-    'node_modules/(?!(\\.pnpm/|((jest-)?react-native|@react-native(-community)?|@react-native-vector-icons|@react-navigation)/))',
+    'node_modules/(?!(\\.pnpm/|((jest-)?react-native|@react-native(-community)?|@react-native-vector-icons|@react-navigation|@reduxjs|react-redux|immer)/))',
   ],
   // Runs before every test file (mocks for native modules).
   setupFiles: ['<rootDir>/jest.setup.js'],

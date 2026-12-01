@@ -32,7 +32,14 @@
 - **What I asked Claude for:** Plan and build React Navigation: an AuthStack (Login, Register), MainTabs (Home, Favourites, Profile) and a HomeStack (Home → Details, where Details gets only `{ workId: string }`). All ParamList types in `src/navigation/types.ts`, placeholder screens, and the logged-in/logged-out flow switched by a boolean.
 - **What Claude produced:** Installed React Navigation 7 (native stack, bottom tabs) and `react-native-screens`, and removed the unused template screen. Added `src/navigation` (types, theme, three navigators, a root navigator that shows one flow based on `isLoggedIn`), six placeholder screens in the feature folders, the `onCreate` fix in `MainActivity.kt`, a Jest safe-area mock, and navigation tests. Typecheck, lint and tests all pass.
 - **What I changed, rejected or corrected, and why:** _Waiting for my answer_
-- **What I learned:** _Waiting for my answer_
+- **What I learned:** Showing only one flow at a time (auth or main tabs) means the user can't press "back" into the other flow. Typing every screen's params in one `types.ts` file lets TypeScript catch wrong navigation calls. React Navigation needs a small native fix (`onCreate` in `MainActivity.kt`), so not everything is JavaScript.
+
+### 2026-12-01 - Redux store and RTK Query APIs
+
+- **What I asked Claude for:** Plan and set up Redux Toolkit: `src/app/store.ts`, typed hooks in `src/app/hooks.ts`, and two RTK Query APIs: `authApi` (DummyJSON) and `booksApi` (Open Library). Explain the difference between a slice and an API.
+- **What Claude produced:** Installed `@reduxjs/toolkit` and `react-redux` (no native code, so no rebuild). `authApi` with a `login` mutation, `booksApi` with a `searchBooks` query, a store with a `makeStore()` factory, `useAppDispatch`/`useAppSelector`, and the Redux `Provider` in `App.tsx`. Store tests mock `fetch` and check the request URLs. Also let Jest transform the Redux packages, and made the tests clean up RTK Query's timers. Typecheck, lint and tests all pass.
+- **What I changed, rejected or corrected, and why:** No changes this session
+- **What I learned:** A slice holds data the app owns (like who is logged in), while an RTK Query API holds a saved copy of server data. With an API I only describe each request, and RTK Query writes the fetching, loading and error states, and a hook for each request. A query runs on its own when a screen uses it; a mutation only runs when I call it. RTK Query leaves timers running, so tests must clean them up.
 
 ## Corrections summary
 
