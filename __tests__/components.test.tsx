@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
 
 import {
+  Avatar,
   Button,
   Chip,
   EmptyState,
@@ -9,7 +10,24 @@ import {
   Loader,
   TextField,
 } from '../src/components';
+import { getInitials } from '../src/components/Avatar';
 import { sizes } from '../src/theme';
+
+describe('Avatar', () => {
+  test('shows the initials with an accessible label', async () => {
+    await render(<Avatar firstName="Emily" lastName="Johnson" />);
+
+    expect(screen.getByText('EJ')).toBeTruthy();
+    expect(
+      screen.getByRole('image', { name: 'Profile picture of Emily Johnson' }),
+    ).toBeTruthy();
+  });
+
+  test('getInitials handles lowercase, spaces and a missing name', () => {
+    expect(getInitials('ada', 'lovelace')).toBe('AL');
+    expect(getInitials('  Ada ', '')).toBe('A');
+  });
+});
 
 describe('Button', () => {
   test('calls onPress when pressed', async () => {

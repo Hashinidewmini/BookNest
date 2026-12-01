@@ -2,6 +2,8 @@
 export const sizes = {
   /** Minimum height/width of anything the user can tap (accessibility rule). */
   minTouch: 44,
+  /** Width and height of the round profile picture. */
+  avatar: 96,
   /** Visual height of a chip; hitSlop makes up the rest of minTouch. */
   chipHeight: 32,
   /** Thickness of borders on inputs and outlined buttons. */

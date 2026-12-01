@@ -8,6 +8,8 @@ export const fontSize = {
   subtitle: 18,
   title: 22,
   heading: 28,
+  /** Big, short text such as the initials in the profile avatar. */
+  display: 36,
 } as const;
 
 export const fontWeight = {
@@ -18,6 +20,11 @@ export const fontWeight = {
 
 /** Ready-made text styles. Spread them into a StyleSheet: `{ ...typography.body }`. */
 export const typography = {
+  display: {
+    fontSize: fontSize.display,
+    fontWeight: fontWeight.bold,
+    color: colors.text,
+  },
   heading: {
     fontSize: fontSize.heading,
     fontWeight: fontWeight.bold,
