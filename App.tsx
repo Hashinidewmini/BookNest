@@ -11,11 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
 import { store } from './src/app/store';
-import { RootNavigator, navigationTheme } from './src/navigation';
-
-// Temporary: flip to `true` to see the logged-in tabs.
-// This will be replaced by the auth state from Redux later.
-const IS_LOGGED_IN = false;
+import { AppNavigator, navigationTheme } from './src/navigation';
 
 function App() {
   return (
@@ -25,7 +21,8 @@ function App() {
         {/* The app only has a light theme, so the status bar always uses dark icons. */}
         <StatusBar barStyle="dark-content" />
         <NavigationContainer theme={navigationTheme}>
-          <RootNavigator isLoggedIn={IS_LOGGED_IN} />
+          {/* Restores the saved login, then shows Login or the main tabs. */}
+          <AppNavigator />
         </NavigationContainer>
       </SafeAreaProvider>
     </Provider>

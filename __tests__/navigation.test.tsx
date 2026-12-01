@@ -1,14 +1,38 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Provider } from 'react-redux';
 
+import { makeStore } from '../src/app/store';
 import { RootNavigator } from '../src/navigation';
 
+const emily = {
+  id: 1,
+  username: 'emilys',
+  email: 'emily.johnson@x.dummyjson.com',
+  firstName: 'Emily',
+  lastName: 'Johnson',
+  image: 'https://dummyjson.com/icon/emilys/128',
+};
+
+/**
+ * Screens now read the user from Redux, so the navigator needs a store.
+ * When logged in, the store starts with Emily already logged in.
+ */
 function renderNavigator(isLoggedIn: boolean) {
+  const store = makeStore({
+    auth: {
+      user: isLoggedIn ? emily : null,
+      token: isLoggedIn ? 'tok' : null,
+      status: 'ready',
+    },
+  });
   return render(
-    <NavigationContainer>
-      <RootNavigator isLoggedIn={isLoggedIn} />
-    </NavigationContainer>,
+    <Provider store={store}>
+      <NavigationContainer>
+        <RootNavigator isLoggedIn={isLoggedIn} />
+      </NavigationContainer>
+    </Provider>,
   );
 }
 
@@ -55,7 +79,7 @@ describe('logged in', () => {
     await user.press(screen.getByRole('button', { name: /Profile/ }));
 
     expect(
-      await screen.findByText(/Your account details will show up here/),
+      await screen.findByRole('header', { name: 'Emily Johnson' }),
     ).toBeTruthy();
   });
 });

@@ -10,9 +10,9 @@ import type {
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-/** Logged-out screens. */
+/** Logged-out screens. Login gets the new username after a successful sign-up. */
 export type AuthStackParamList = {
-  Login: undefined;
+  Login: { registeredUsername?: string } | undefined;
   Register: undefined;
 };
 
