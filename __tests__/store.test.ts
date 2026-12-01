@@ -49,8 +49,9 @@ function lastRequest(): Request {
   return call?.[0] as Request;
 }
 
-test('the store holds the cache of both APIs', () => {
+test('the store holds the auth slice and the cache of both APIs', () => {
   const state = newStore().getState();
+  expect(state).toHaveProperty('auth');
   expect(state).toHaveProperty('authApi');
   expect(state).toHaveProperty('booksApi');
 });
@@ -68,15 +69,13 @@ test('searchBooks calls Open Library search and returns the books', async () => 
   );
 
   const url = new URL(lastRequest().url);
-  expect(url.origin + url.pathname).toBe(
-    'https://openlibrary.org/search.json',
-  );
+  expect(url.origin + url.pathname).toBe('https://openlibrary.org/search.json');
   expect(url.searchParams.get('q')).toBe('dune');
   expect(url.searchParams.get('limit')).toBe('20');
   expect(result.data).toEqual(response);
 });
 
-test('login sends the username and password to DummyJSON', async () => {
+test('login sends the username, password and a 7-day expiry to DummyJSON', async () => {
   fetchMock.mockResolvedValueOnce(
     jsonResponse({ id: 1, username: 'emilys', accessToken: 'abc' }),
   );
@@ -95,6 +94,29 @@ test('login sends the username and password to DummyJSON', async () => {
   expect(await request.json()).toEqual({
     username: 'emilys',
     password: 'emilyspass',
+    expiresInMins: 10080,
   });
   expect(result.data?.accessToken).toBe('abc');
+});
+
+test('addUser posts the new user to /users/add', async () => {
+  fetchMock.mockResolvedValueOnce(jsonResponse({ id: 209, username: 'ada' }));
+  const store = newStore();
+  const newUser = {
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    username: 'ada',
+    email: 'ada@example.com',
+    password: 'secret1',
+  };
+
+  const result = await store.dispatch(
+    authApi.endpoints.addUser.initiate(newUser),
+  );
+
+  const request = lastRequest();
+  expect(request.url).toBe('https://dummyjson.com/users/add');
+  expect(request.method).toBe('POST');
+  expect(await request.json()).toEqual(newUser);
+  expect(result.data?.id).toBe(209);
 });

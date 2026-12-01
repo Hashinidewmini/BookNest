@@ -1,22 +1,38 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-/** What the login form sends to the server. */
-export type LoginRequest = {
-  username: string;
-  password: string;
-};
-
-/** What DummyJSON sends back after a successful login. */
-export type LoginResponse = {
+/** The user fields the app uses (DummyJSON sends more, which we ignore). */
+export type User = {
   id: number;
   username: string;
   email: string;
   firstName: string;
   lastName: string;
   image: string;
+};
+
+/** What the login form sends to the server. */
+export type LoginRequest = {
+  username: string;
+  password: string;
+};
+
+/** What DummyJSON sends back after a successful login: the user plus tokens. */
+export type LoginResponse = User & {
   accessToken: string;
   refreshToken: string;
 };
+
+/** What the register form sends to the server. */
+export type NewUser = {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  password: string;
+};
+
+/** Ask for a 7-day token (DummyJSON's default is 60 minutes), so the user stays logged in. */
+export const TOKEN_LIFETIME_MINUTES = 60 * 24 * 7;
 
 /**
  * All calls to the DummyJSON auth server (https://dummyjson.com).
@@ -35,10 +51,27 @@ export const authApi = createApi({
       query: credentials => ({
         url: '/auth/login',
         method: 'POST',
-        body: credentials,
+        body: { ...credentials, expiresInMins: TOKEN_LIFETIME_MINUTES },
+      }),
+    }),
+    // Gets the logged-in user from a token. Used on app start to restore the session.
+    // The token is passed in directly because it isn't in Redux yet at that point.
+    getMe: builder.query<User, string>({
+      query: token => ({
+        url: '/auth/me',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    }),
+    // DummyJSON only pretends to add the user: it replies with the new user
+    // but doesn't save it, so that user can't log in afterwards.
+    addUser: builder.mutation<User, NewUser>({
+      query: newUser => ({
+        url: '/users/add',
+        method: 'POST',
+        body: newUser,
       }),
     }),
   }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useAddUserMutation } = authApi;

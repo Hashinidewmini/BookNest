@@ -1,21 +1,30 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { authApi } from '../features/auth/authApi';
+import { authReducer } from '../features/auth/authSlice';
 import { booksApi } from '../features/books/booksApi';
+
+const rootReducer = combineReducers({
+  // A slice: data the app owns (who is logged in).
+  auth: authReducer,
+  // Each RTK Query API keeps its cache under its own key.
+  [authApi.reducerPath]: authApi.reducer,
+  [booksApi.reducerPath]: booksApi.reducer,
+});
+
+/** The shape of the whole Redux state, worked out from the reducers. */
+export type RootState = ReturnType<typeof rootReducer>;
 
 /**
  * Builds a new Redux store.
  * The app uses one store (below). Tests call `makeStore()` to get a fresh,
  * empty store each time, so cached data from one test can't affect another.
+ * Tests can also pass `preloadedState`, e.g. to start already logged in.
  */
-export function makeStore() {
+export function makeStore(preloadedState?: Partial<RootState>) {
   return configureStore({
-    reducer: {
-      // Each RTK Query API keeps its cache under its own key.
-      [authApi.reducerPath]: authApi.reducer,
-      [booksApi.reducerPath]: booksApi.reducer,
-      // Slices (e.g. auth, favourites) will be added here later.
-    },
+    reducer: rootReducer,
+    preloadedState,
     // The API middleware does the async work: sending requests, caching,
     // and removing cached data that no screen uses any more.
     middleware: getDefaultMiddleware =>
@@ -25,7 +34,5 @@ export function makeStore() {
 
 export const store = makeStore();
 
-/** The shape of the whole Redux state, worked out from the store. */
-export type RootState = ReturnType<typeof store.getState>;
-/** The store's `dispatch` type, which also accepts RTK Query actions. */
+/** The store's `dispatch` type, which also accepts thunks and RTK Query actions. */
 export type AppDispatch = typeof store.dispatch;
