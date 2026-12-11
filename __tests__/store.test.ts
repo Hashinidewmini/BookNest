@@ -56,23 +56,69 @@ test('the store holds the auth slice and the cache of both APIs', () => {
   expect(state).toHaveProperty('booksApi');
 });
 
-test('searchBooks calls Open Library search and returns the books', async () => {
+test('searchBooks calls Open Library search and returns clean Book objects', async () => {
   const response = {
-    numFound: 1,
-    docs: [{ key: '/works/OL893415W', title: 'Dune' }],
+    numFound: 2,
+    docs: [
+      {
+        key: '/works/OL893415W',
+        title: 'Dune',
+        author_name: ['Frank Herbert'],
+        cover_i: 11481354,
+        first_publish_year: 1965,
+      },
+      { key: '/works/OL1W', title: 'Mystery book' },
+    ],
   };
   fetchMock.mockResolvedValueOnce(jsonResponse(response));
   const store = newStore();
 
   const result = await store.dispatch(
-    booksApi.endpoints.searchBooks.initiate('dune'),
+    booksApi.endpoints.searchBooks.initiate({ query: 'dune' }),
   );
 
   const url = new URL(lastRequest().url);
   expect(url.origin + url.pathname).toBe('https://openlibrary.org/search.json');
   expect(url.searchParams.get('q')).toBe('dune');
   expect(url.searchParams.get('limit')).toBe('20');
-  expect(result.data).toEqual(response);
+  expect(url.searchParams.get('lang')).toBe('en');
+  expect(url.searchParams.get('fields')).toBe(
+    'key,title,author_name,cover_i,first_publish_year,editions,editions.title',
+  );
+  // No sort given, so Open Library uses its normal relevance order.
+  expect(url.searchParams.has('sort')).toBe(false);
+  expect(result.data).toEqual([
+    {
+      id: 'OL893415W',
+      title: 'Dune',
+      authors: ['Frank Herbert'],
+      coverId: 11481354,
+      firstPublishYear: 1965,
+    },
+    {
+      id: 'OL1W',
+      title: 'Mystery book',
+      authors: [],
+      coverId: null,
+      firstPublishYear: null,
+    },
+  ]);
+});
+
+test('searchBooks sends the sort order when one is given', async () => {
+  fetchMock.mockResolvedValueOnce(jsonResponse({ numFound: 0, docs: [] }));
+  const store = newStore();
+
+  await store.dispatch(
+    booksApi.endpoints.searchBooks.initiate({
+      query: 'subject:classics',
+      sort: 'readinglog',
+    }),
+  );
+
+  const url = new URL(lastRequest().url);
+  expect(url.searchParams.get('q')).toBe('subject:classics');
+  expect(url.searchParams.get('sort')).toBe('readinglog');
 });
 
 test('login sends the username, password and a 7-day expiry to DummyJSON', async () => {

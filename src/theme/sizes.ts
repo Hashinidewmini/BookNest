@@ -6,6 +6,11 @@ export const sizes = {
   avatar: 96,
   /** Visual height of a chip; hitSlop makes up the rest of minTouch. */
   chipHeight: 32,
+  /** Book cover thumbnail in a list card (2:3, the shape of a book). */
+  cover: {
+    width: 64,
+    height: 96,
+  },
   /** Thickness of borders on inputs and outlined buttons. */
   borderWidth: 1,
   icon: {

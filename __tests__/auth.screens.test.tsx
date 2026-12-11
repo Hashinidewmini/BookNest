@@ -10,6 +10,7 @@ import { Provider } from 'react-redux';
 
 import { makeStore } from '../src/app/store';
 import { authApi } from '../src/features/auth/authApi';
+import { booksApi } from '../src/features/books/booksApi';
 import { AppNavigator } from '../src/navigation';
 import { clearToken, getToken, saveToken } from '../src/services/secureStorage';
 
@@ -60,12 +61,18 @@ async function expectHeaderTitle(title: string) {
 
 beforeEach(async () => {
   fetchMock.mockReset();
+  // Once logged in, Home searches for books. By default that search finds
+  // nothing; each test's `mockResolvedValueOnce` replies still come first.
+  fetchMock.mockImplementation(async () =>
+    jsonResponse({ numFound: 0, docs: [] }),
+  );
   globalThis.fetch = fetchMock;
   await clearToken();
 });
 
 afterEach(async () => {
   store.dispatch(authApi.util.resetApiState());
+  store.dispatch(booksApi.util.resetApiState());
   await new Promise<void>(resolve => setTimeout(resolve, 20));
 });
 
