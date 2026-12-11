@@ -22,6 +22,10 @@ export function getApiErrorMessage(error: unknown): string {
         return data.message;
       }
     }
+    // E.g. Open Library answers 404 for a work ID that doesn't exist.
+    if (error.status === 404) {
+      return "We couldn't find what you were looking for.";
+    }
   }
   return 'Something went wrong. Please try again.';
 }

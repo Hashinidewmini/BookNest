@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-import { type Book, toBook } from './book';
+import { type Book, type BookDetails, toBook, toBookDetails } from './book';
 
 /**
  * One book in Open Library's search results.
@@ -20,6 +20,21 @@ export type BookSearchDoc = {
 export type BookSearchResponse = {
   numFound: number;
   docs: BookSearchDoc[];
+};
+
+/**
+ * One work from https://openlibrary.org/works/{id}.json (only the fields we use).
+ * `description` is sometimes plain text and sometimes an object with the text
+ * in `value`, so both shapes are allowed here.
+ */
+export type WorkResponse = {
+  title?: string;
+  description?: string | { type?: string; value?: string };
+  /** Cover IDs. Open Library sometimes includes -1 for "no cover". */
+  covers?: number[];
+  subjects?: string[];
+  /** Free text, e.g. "1954" or "October 1, 1954". */
+  first_publish_date?: string;
 };
 
 /** Orders Open Library can sort by. `readinglog` = most read by its users. */
@@ -76,7 +91,15 @@ export const booksApi = createApi({
       transformResponse: (response: BookSearchResponse) =>
         response.docs.map(toBook),
     }),
+    // One book's full details. The argument is the work ID, e.g. "OL27448W".
+    // `transformResponse` also receives that argument (3rd parameter),
+    // so the clean `BookDetails` can carry its own ID.
+    getWork: builder.query<BookDetails, string>({
+      query: workId => `/works/${encodeURIComponent(workId)}.json`,
+      transformResponse: (work: WorkResponse, _meta, workId) =>
+        toBookDetails(work, workId),
+    }),
   }),
 });
 
-export const { useSearchBooksQuery } = booksApi;
+export const { useSearchBooksQuery, useGetWorkQuery } = booksApi;

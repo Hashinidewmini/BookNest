@@ -1,10 +1,89 @@
 import {
   cleanAuthorName,
+  cleanSubjects,
   cleanTitle,
   formatAuthors,
   getCoverUrl,
+  getDescriptionText,
+  MAX_SUBJECTS,
   toBook,
+  toBookDetails,
 } from '../src/features/books/book';
+
+describe('toBookDetails', () => {
+  test('maps a full work (description as plain text)', () => {
+    expect(
+      toBookDetails(
+        {
+          title: 'The Lord of the Rings',
+          description: '  An epic.  ',
+          covers: [14625765, 11658206],
+          subjects: ['Fiction', 'Fantasy fiction'],
+          first_publish_date: '1954',
+        },
+        'OL27448W',
+      ),
+    ).toEqual({
+      id: 'OL27448W',
+      title: 'The Lord of the Rings',
+      description: 'An epic.',
+      coverId: 14625765,
+      subjects: ['Fiction', 'Fantasy fiction'],
+      firstPublishDate: '1954',
+    });
+  });
+
+  test('reads a description sent as an object', () => {
+    const details = toBookDetails(
+      {
+        title: 'Pride and Prejudice',
+        description: { type: '/type/text', value: 'A novel of manners.' },
+      },
+      'OL66554W',
+    );
+    expect(details.description).toBe('A novel of manners.');
+  });
+
+  test('gives safe defaults when data is missing', () => {
+    expect(toBookDetails({}, 'OL1W')).toEqual({
+      id: 'OL1W',
+      title: 'Untitled',
+      description: null,
+      coverId: null,
+      subjects: [],
+      firstPublishDate: null,
+    });
+  });
+
+  test('skips -1 ("no cover") and uses the first real cover', () => {
+    expect(toBookDetails({ covers: [-1, 42] }, 'OL1W').coverId).toBe(42);
+    expect(toBookDetails({ covers: [-1] }, 'OL1W').coverId).toBeNull();
+  });
+});
+
+test('getDescriptionText handles text, objects, blanks and missing', () => {
+  expect(getDescriptionText('Hello')).toBe('Hello');
+  expect(getDescriptionText({ value: ' Hi ' })).toBe('Hi');
+  expect(getDescriptionText({ type: '/type/text' })).toBeNull();
+  expect(getDescriptionText('   ')).toBeNull();
+  expect(getDescriptionText(undefined)).toBeNull();
+});
+
+test('cleanSubjects drops tags and duplicates, and keeps at most 10', () => {
+  expect(
+    cleanSubjects([
+      'series:Harry_Potter',
+      'Magic',
+      'magic',
+      ' Wizards ',
+      '',
+      'nyt:bestseller',
+    ]),
+  ).toEqual(['Magic', 'Wizards']);
+
+  const many = Array.from({ length: 25 }, (_, i) => `Subject ${i}`);
+  expect(cleanSubjects(many)).toHaveLength(MAX_SUBJECTS);
+});
 
 describe('toBook', () => {
   test('maps every field and strips "/works/" from the key', () => {

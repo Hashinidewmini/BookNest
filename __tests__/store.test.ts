@@ -121,6 +121,38 @@ test('searchBooks sends the sort order when one is given', async () => {
   expect(url.searchParams.get('sort')).toBe('readinglog');
 });
 
+test('getWork fetches one work by ID and returns clean BookDetails', async () => {
+  fetchMock.mockResolvedValueOnce(
+    jsonResponse({
+      title: 'The Lord of the Rings',
+      description: { type: '/type/text', value: 'An epic.' },
+      covers: [14625765],
+      subjects: ['Fantasy'],
+    }),
+  );
+  const store = newStore();
+
+  const result = await store.dispatch(
+    booksApi.endpoints.getWork.initiate('OL27448W'),
+  );
+
+  expect(lastRequest().url).toBe(
+    'https://openlibrary.org/works/OL27448W.json',
+  );
+  expect(result.data).toEqual({
+    id: 'OL27448W',
+    title: 'The Lord of the Rings',
+    description: 'An epic.',
+    coverId: 14625765,
+    subjects: ['Fantasy'],
+    firstPublishDate: null,
+  });
+});
+
+test('the store has an empty favourites list to start with', () => {
+  expect(newStore().getState().favourites).toEqual({ items: {} });
+});
+
 test('login sends the username, password and a 7-day expiry to DummyJSON', async () => {
   fetchMock.mockResolvedValueOnce(
     jsonResponse({ id: 1, username: 'emilys', accessToken: 'abc' }),

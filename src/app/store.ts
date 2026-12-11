@@ -3,10 +3,12 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/authApi';
 import { authReducer } from '../features/auth/authSlice';
 import { booksApi } from '../features/books/booksApi';
+import { favouritesReducer } from '../features/favourites/favouritesSlice';
 
 const rootReducer = combineReducers({
-  // A slice: data the app owns (who is logged in).
+  // Slices: data the app owns (who is logged in, which books are favourites).
   auth: authReducer,
+  favourites: favouritesReducer,
   // Each RTK Query API keeps its cache under its own key.
   [authApi.reducerPath]: authApi.reducer,
   [booksApi.reducerPath]: booksApi.reducer,

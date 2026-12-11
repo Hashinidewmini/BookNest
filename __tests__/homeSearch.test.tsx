@@ -161,3 +161,23 @@ test('text and a chip are combined into one query', async () => {
     expect(lastSearch().searchParams.get('q')).toBe('dragon subject:fantasy'),
   );
 });
+
+test('no results shows a clear message, and Clear filters resets everything', async () => {
+  const user = userEvent.setup();
+  await renderHome();
+
+  await user.press(screen.getByRole('button', { name: 'Romance' }));
+  await user.type(screen.getByLabelText('Search books'), 'zzqxv');
+
+  expect(
+    await screen.findByRole('header', {
+      name: 'No books match "zzqxv" in Romance',
+    }),
+  ).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('button', { name: 'Clear filters' }));
+
+  expect(await screen.findByText('Pride and Prejudice')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Search books').props.value).toBe('');
+  expect(screen.getByRole('button', { name: 'Romance' })).not.toBeSelected();
+});

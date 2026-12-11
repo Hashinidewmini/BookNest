@@ -1,5 +1,5 @@
 import { DEFAULT_SEARCH } from '../src/features/books/booksApi';
-import { buildSearchArgs } from '../src/features/books/search';
+import { buildSearchArgs, noResultsTitle } from '../src/features/books/search';
 
 describe('buildSearchArgs', () => {
   test('skips text shorter than 2 letters (with or without a subject)', () => {
@@ -28,4 +28,13 @@ describe('buildSearchArgs', () => {
       query: 'dragon subject:fantasy',
     });
   });
+});
+
+test('noResultsTitle names the text and subject', () => {
+  expect(noResultsTitle('dragon', 'Fantasy')).toBe(
+    'No books match "dragon" in Fantasy',
+  );
+  expect(noResultsTitle(' dragon ')).toBe('No books match "dragon"');
+  expect(noResultsTitle('', 'Fantasy')).toBe('No Fantasy books found');
+  expect(noResultsTitle('')).toBe('No books found');
 });

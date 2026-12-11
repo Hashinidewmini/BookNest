@@ -1,4 +1,4 @@
-import type { BookSearchDoc } from './booksApi';
+import type { BookSearchDoc, WorkResponse } from './booksApi';
 
 /**
  * A book the way the app uses it: clean names, no Open Library quirks.
@@ -15,7 +15,72 @@ export type Book = {
   firstPublishYear: number | null;
 };
 
+/** Everything the Details screen shows about one book. */
+export type BookDetails = {
+  id: string;
+  title: string;
+  /** `null` when Open Library has no description. */
+  description: string | null;
+  coverId: number | null;
+  /** Cleaned and shortened list (see `cleanSubjects`). */
+  subjects: string[];
+  /** Free text such as "1954" or "October 1, 1954". */
+  firstPublishDate: string | null;
+};
+
 export type CoverSize = 'S' | 'M' | 'L';
+
+/** At most this many subject chips on the Details screen. */
+export const MAX_SUBJECTS = 10;
+
+/** Turns the raw work JSON into `BookDetails`. Missing fields get safe defaults. */
+export function toBookDetails(work: WorkResponse, id: string): BookDetails {
+  return {
+    id,
+    title: cleanTitle(work.title) || 'Untitled',
+    description: getDescriptionText(work.description),
+    // Open Library sometimes lists -1 for "no cover", so take the first real ID.
+    coverId: work.covers?.find(coverId => coverId > 0) ?? null,
+    subjects: cleanSubjects(work.subjects ?? []),
+    firstPublishDate: work.first_publish_date?.trim() || null,
+  };
+}
+
+/**
+ * Open Library sends the description either as plain text,
+ * or as an object like `{ type: '/type/text', value: '...' }`.
+ * This returns the text in both cases, or `null` if there isn't any.
+ */
+export function getDescriptionText(
+  description: WorkResponse['description'],
+): string | null {
+  const text =
+    typeof description === 'string' ? description : description?.value;
+  return text?.trim() || null;
+}
+
+/**
+ * Subjects are long and messy (up to 100+, mixed languages, tags such as
+ * "series:Harry_Potter"). Keep real subjects only, drop duplicates that differ
+ * only in upper/lower case, and keep the first `MAX_SUBJECTS`.
+ */
+export function cleanSubjects(subjects: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of subjects) {
+    const subject = raw.trim();
+    const key = subject.toLowerCase();
+    if (!subject || subject.includes(':') || seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    result.push(subject);
+    if (result.length === MAX_SUBJECTS) {
+      break;
+    }
+  }
+  return result;
+}
 
 /** Turns one raw search result into a `Book`. Missing fields get safe defaults. */
 export function toBook(doc: BookSearchDoc): Book {

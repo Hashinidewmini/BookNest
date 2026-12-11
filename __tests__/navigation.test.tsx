@@ -49,8 +49,12 @@ let store: ReturnType<typeof makeStore>;
 
 beforeEach(() => {
   fetchMock.mockReset();
-  // By default the book search answers with the two classics above.
-  fetchMock.mockImplementation(async () => jsonResponse(classics));
+  // Book details (/works/…) get a small work; every search gets the classics.
+  fetchMock.mockImplementation(async (request: Request) =>
+    request.url.includes('/works/')
+      ? jsonResponse({ title: 'The Lord of the Rings' })
+      : jsonResponse(classics),
+  );
   globalThis.fetch = fetchMock;
 });
 
@@ -112,7 +116,7 @@ describe('logged in', () => {
     expect(screen.getByRole('button', { name: /Profile/ })).toBeTruthy();
   });
 
-  test('tapping a book card opens Details with its work ID', async () => {
+  test('tapping a book card opens Details for that work', async () => {
     const user = userEvent.setup();
     await renderNavigator(true);
 
@@ -122,7 +126,13 @@ describe('logged in', () => {
       }),
     );
 
-    expect(await screen.findByText('Work ID: OL27448W')).toBeTruthy();
+    expect(
+      await screen.findByRole('header', { name: 'The Lord of the Rings' }),
+    ).toBeTruthy();
+    const workUrls = fetchMock.mock.calls
+      .map(call => (call[0] as Request).url)
+      .filter(url => url.includes('/works/'));
+    expect(workUrls).toEqual(['https://openlibrary.org/works/OL27448W.json']);
   });
 
   test('switches to the Profile tab', async () => {

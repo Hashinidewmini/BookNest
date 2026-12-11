@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Icon } from '../../../components';
 import { colors, radius, sizes, spacing, typography } from '../../../theme';
-import { type Book, formatAuthors, getCoverUrl } from '../book';
+import { type Book, formatAuthors } from '../book';
+import { BookCover } from './BookCover';
 
 type BookCardProps = {
   book: Book;
@@ -12,10 +12,6 @@ type BookCardProps = {
 
 /** One book in a list: cover on the left, title, author and year on the right. */
 export function BookCard({ book, onPress }: BookCardProps) {
-  // If the cover image fails to download, fall back to the placeholder.
-  const [coverFailed, setCoverFailed] = useState(false);
-  const coverUrl =
-    book.coverId !== null && !coverFailed ? getCoverUrl(book.coverId) : null;
   const authors = formatAuthors(book.authors);
 
   // Screen readers read the whole card as one sentence.
@@ -30,19 +26,7 @@ export function BookCard({ book, onPress }: BookCardProps) {
       accessibilityLabel={label}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      {coverUrl ? (
-        <Image
-          testID="book-cover"
-          source={{ uri: coverUrl }}
-          style={styles.cover}
-          onError={() => setCoverFailed(true)}
-          accessible={false}
-        />
-      ) : (
-        <View testID="book-cover-placeholder" style={styles.cover}>
-          <Icon name="book" size={sizes.icon.lg} color={colors.textMuted} />
-        </View>
-      )}
+      <BookCover coverId={book.coverId} size="M" />
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={2}>
           {book.title}
@@ -70,14 +54,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.surfacePressed,
-  },
-  cover: {
-    width: sizes.cover.width,
-    height: sizes.cover.height,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfacePressed,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   info: {
     flex: 1,

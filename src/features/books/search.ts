@@ -44,3 +44,13 @@ export function buildSearchArgs(
 
   return { query: subject ? `${query} subject:${subject}` : query };
 }
+
+/** The title of the "no results" state, e.g. `No books match "dragon" in Fantasy`. */
+export function noResultsTitle(text: string, subjectLabel?: string): string {
+  const query = text.trim();
+  if (!query) {
+    return subjectLabel ? `No ${subjectLabel} books found` : 'No books found';
+  }
+  const inSubject = subjectLabel ? ` in ${subjectLabel}` : '';
+  return `No books match "${query}"${inSubject}`;
+}

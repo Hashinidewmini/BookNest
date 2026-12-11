@@ -11,6 +11,11 @@ export const sizes = {
     width: 64,
     height: 96,
   },
+  /** Big cover at the top of the Details screen (same 2:3 shape). */
+  coverLarge: {
+    width: 160,
+    height: 240,
+  },
   /** Thickness of borders on inputs and outlined buttons. */
   borderWidth: 1,
   icon: {

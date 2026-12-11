@@ -18,6 +18,7 @@ import { BookCard } from '../components/BookCard';
 import {
   buildSearchArgs,
   MIN_QUERY_LENGTH,
+  noResultsTitle,
   SEARCH_DEBOUNCE_MS,
   type Subject,
   SUBJECTS,
@@ -38,6 +39,14 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   // results never show while a new search is loading.
   const { currentData, isFetching, isError, error, refetch } =
     useSearchBooksQuery(args ?? skipToken);
+
+  const subjectLabel = SUBJECTS.find(s => s.value === subject)?.label;
+  const hasFilters = text.trim().length > 0 || subject !== null;
+
+  const clearFilters = () => {
+    setText('');
+    setSubject(null);
+  };
 
   const toggleSubject = (value: Subject) =>
     setSubject(current => (current === value ? null : value));
@@ -64,9 +73,17 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
       return (
         <EmptyState
           icon="search"
-          title="No books found"
-          message="Try other words or another subject."
-          action={{ label: 'Retry', onPress: refetch }}
+          title={noResultsTitle(debouncedText, subjectLabel)}
+          message={
+            hasFilters
+              ? 'Try other words or another subject.'
+              : 'Please try again later.'
+          }
+          action={
+            hasFilters
+              ? { label: 'Clear filters', onPress: clearFilters }
+              : { label: 'Retry', onPress: refetch }
+          }
         />
       );
     }
