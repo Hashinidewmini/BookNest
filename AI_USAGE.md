@@ -2,90 +2,59 @@
 
 ## Tools used
 
-- **Claude Code (VS Code extension):** fixing build and emulator errors, setting up the project, writing the project rules file (CLAUDE.md), and explaining each step.
+- **Claude Code (VS Code extension):** planning and writing code, fixing build and emulator errors, writing tests, and explaining each step.
 
-## Session log
+## What I used AI for
 
-### 2026-11-26 - Project setup and first Android run
+- **Project setup:** running the app on the Android emulator, fixing build and emulator errors, and writing the project rules file (CLAUDE.md).
+- **Code quality:** strict TypeScript, ESLint and Prettier, a `typecheck` script, and the feature folder structure.
+- **Theme and shared components:** theme tokens (colours, spacing, typography) and shared components (Button, TextField, Chip, Loader, ErrorState with Retry, EmptyState) with Feather icons.
+- **Navigation:** AuthStack, MainTabs and HomeStack with typed screen params.
+- **Redux:** the store, typed hooks, and the RTK Query APIs for DummyJSON (auth) and Open Library (books).
+- **Login and Register:** forms with react-hook-form and zod, the token saved in Keychain, session restore on app start, and logout.
+- **Book list:** the Open Library search endpoint, a clean `Book` type, BookCard, and loading / error / empty states on Home.
+- **Smart search:** the `useDebounce` hook, subject filter chips, and building one search query from text + chip.
+- **Book details:** the Details screen and the favourite heart.
+- **Favourites:** saving favourites with redux-persist and a Favourites tab.
+- **Unit tests:** tests for the zod schemas, the favourites slice and `useDebounce`.
+- **Light and dark theme:** dark palette, theme switching, and an Appearance setting on Profile that is remembered.
+- **README:** setup steps, screenshots, architecture overview and a "Key decisions" section written by Claude.
+- **Explanations:** Claude explained every change in simple English, because I'm learning React Native.
 
-- **What I asked Claude for:** Run the app on the Android emulator and fix the errors, then set up project rules (CLAUDE.md).
-- **What Claude produced:** Fixed the `gradlew.bat` error (a shell setting) and the install error (cold-booted the emulator); deleted stray empty files.
-- **What I changed, rejected or corrected, and why:** No changes this session
-- **What I learned:** Native build errors can come from the computer or the emulator, not just from the app's code.
+## Corrections and changes
 
-### 2026-11-26 - Code quality setup
+### 1. Rejected a deprecated testing library
 
-- **What I asked Claude for:** Make TypeScript strict, set up ESLint and Prettier so `npm run lint` passes, add a `typecheck` script, create the feature folder structure, and explain each config file.
-- **What Claude produced:** Extra strict TypeScript checks in `tsconfig.json`; ignore patterns and comments in `.eslintrc.js`; comments and `endOfLine: 'lf'` in `.prettierrc.js`; new `.prettierignore` and `.gitattributes`; `typecheck`, `format` and `format:check` scripts; empty `src/features/{auth,books,favourites,profile}` and `src/theme` folders. Typecheck, lint, format check and tests all pass.
-- **What I changed, rejected or corrected, and why:** No changes this session
-- **What I learned:** Prettier 2 doesn't read `.gitignore`, so it needs its own `.prettierignore`. Git doesn't save empty folders, so each folder needs a `.gitkeep` file.
+- **What Claude did:** wrote the component tests with `react-test-renderer`.
+- **What I changed:** I rejected it and had Claude switch to `@testing-library/react-native`.
+- **Why:** `react-test-renderer` is deprecated in React 19, so new code shouldn't depend on it. The new tests also find elements the way a user does (by role and label) instead of checking internal props.
 
-### 2026-11-29 - Theme tokens and shared components
+### 2. Changed the colour palette
 
-- **What I asked Claude for:** Plan and build `src/theme` (colours, spacing, radius, typography) and shared components in `src/components` (Button, TextField, Chip, Loader, ErrorState with Retry, EmptyState) using Feather icons, with every touchable at least 44pt. Check the current Feather install steps first.
-- **What Claude produced:** Installed `@react-native-vector-icons/feather` (no Gradle changes needed: the package copies its font itself). Theme token files, an `Icon` wrapper with typed icon names, the six components, Jest mocks for the icon font, and component tests. Typecheck, lint and tests all pass.
-- **What I changed, rejected or corrected, and why:** Claude wrote the tests with `react-test-renderer`, which is deprecated in React 19. I rejected it and asked Claude to switch to `@testing-library/react-native` (v14). The tests now find elements the way a user would (by role and label) and use `userEvent` to press and type. I also didn't like Claude's green primary colour and changed the palette to black and orange.
-- **What I learned:** Old tutorials can be out of date. The vector-icons library is now split into one package per icon set. A deprecated library can still work today, but it's better not to build new code on it.
+- **What Claude did:** used a green primary colour.
+- **What I changed:** I changed the palette to black and orange.
+- **Why:** I didn't like the green.
 
-### 2026-11-29 - Navigation skeleton
+### 3. "Finished" code that didn't run (strongest example)
 
-- **What I asked Claude for:** Plan and build React Navigation: an AuthStack (Login, Register), MainTabs (Home, Favourites, Profile) and a HomeStack (Home → Details, where Details gets only `{ workId: string }`). All ParamList types in `src/navigation/types.ts`, placeholder screens, and the logged-in/logged-out flow switched by a boolean.
-- **What Claude produced:** Installed React Navigation 7 (native stack, bottom tabs) and `react-native-screens`, and removed the unused template screen. Added `src/navigation` (types, theme, three navigators, a root navigator that shows one flow based on `isLoggedIn`), six placeholder screens in the feature folders, the `onCreate` fix in `MainActivity.kt`, a Jest safe-area mock, and navigation tests. Typecheck, lint and tests all pass.
-- **What I changed, rejected or corrected, and why:** No changes this session
-- **What I learned:** Showing only one flow at a time (auth or main tabs) means the user can't press "back" into the other flow. Typing every screen's params in one `types.ts` file lets TypeScript catch wrong navigation calls. React Navigation needs a small native fix (`onCreate` in `MainActivity.kt`), so not everything is JavaScript.
+- **What Claude did:** said Login and Register were finished because all 43 tests passed.
+- **What I changed:** I ran the app on the emulator and it showed an error, so I reported it. The cause was zod v4's export syntax, which Metro couldn't bundle without a Babel plugin. Claude added `@babel/plugin-transform-export-namespace-from` and the app opened.
+- **Why:** passing tests didn't prove the app works. Jest loads a different build of zod than the app does, so only the real app showed the problem. Since then I always check the app on the emulator, not just the tests.
 
-### 2026-12-01 - Redux store and RTK Query APIs
+### 4. Replaced the profile picture
 
-- **What I asked Claude for:** Plan and set up Redux Toolkit: `src/app/store.ts`, typed hooks in `src/app/hooks.ts`, and two RTK Query APIs: `authApi` (DummyJSON) and `booksApi` (Open Library). Explain the difference between a slice and an API.
-- **What Claude produced:** Installed `@reduxjs/toolkit` and `react-redux` (no native code, so no rebuild). `authApi` with a `login` mutation, `booksApi` with a `searchBooks` query, a store with a `makeStore()` factory, `useAppDispatch`/`useAppSelector`, and the Redux `Provider` in `App.tsx`. Store tests mock `fetch` and check the request URLs. Also let Jest transform the Redux packages, and made the tests clean up RTK Query's timers. Typecheck, lint and tests all pass.
-- **What I changed, rejected or corrected, and why:** No changes this session
-- **What I learned:** A slice holds data the app owns (like who is logged in), while an RTK Query API holds a saved copy of server data. With an API I only describe each request, and RTK Query writes the fetching, loading and error states, and a hook for each request. A query runs on its own when a screen uses it; a mutation only runs when I call it. RTK Query leaves timers running, so tests must clean them up.
+- **What Claude did:** showed the profile picture from DummyJSON.
+- **What I changed:** I rejected it, and Claude replaced it with an orange avatar showing the user's initials ("EJ").
+- **Why:** the DummyJSON picture (a teal pattern) didn't match the app's theme.
 
-### 2026-12-01 - Login, Register and session restore
+### 5. Fixed author names and the default book list
 
-- **What I asked Claude for:** Plan and build Login and Register with react-hook-form and zod (clear error messages), DummyJSON login and register, the access token saved in Keychain (never AsyncStorage), the user restored on app start, the user's name on the Home header and Profile, and Logout that clears Keychain and Redux. Afterwards I asked whether API calls are kept separate from the UI, and asked for a list of commits to make.
-- **What Claude produced:** Installed `react-hook-form`, `zod`, `@hookform/resolvers` and `react-native-keychain` (native, so the app was rebuilt). Added `secureStorage.ts`, `apiError.ts`, an `auth` slice with `startSession`, `restoreSession` (checks the token with `GET /auth/me`) and `logout` thunks, zod schemas, a reusable `FormTextField`, real Login/Register/Profile screens, an `AppNavigator` that shows a loader while restoring, and "Hi, <name>" in the Home header. Claude pointed out that DummyJSON doesn't really save new users, and I chose to show a success banner with a demo-login hint. Added a Keychain Jest mock and tests for schemas, storage, the slice and the screens (43 tests). Typecheck, lint and tests all pass. Claude checked the code and confirmed that only `authApi.ts`/`booksApi.ts` make requests, only `secureStorage.ts` uses Keychain, and screens only use hooks. It pointed out one grey area: `LoginScreen` does the login call and then saves the session. Claude also split the work into 7 Conventional Commits for me to run. Later Claude added a reusable `Avatar` component (initials in a round badge), a `display` text size in the theme, and Avatar tests (45 tests in total).
-- **What I changed, rejected or corrected, and why:** Claude said the task was finished because all the tests passed, but when I ran the app on the emulator it showed an error. I reported it, and the cause was zod v4's export syntax (`export * as ... from`), which Metro couldn't bundle without a Babel plugin. Claude then added `@babel/plugin-transform-export-namespace-from` (the Babel 7 version) to `babel.config.js` and restarted Metro with `--reset-cache`. The app now opens on Login. I also didn't like the DummyJSON profile picture (a teal pattern that didn't match the app's theme), so I rejected it, and Claude replaced it with an orange initials avatar ("EJ") built from the theme colours.
-- **What I learned:** The token goes in Keychain because it's encrypted. Redux is only memory, so the app rebuilds the user on start by sending the saved token to `/auth/me`. Thunks keep Keychain code out of the screens. In Jest, the native header title is only a prop, not visible text. Passing tests don't prove the app runs: Jest loads a package's older CommonJS files, but Metro loads its modern ESM files, so I must also check the app on the emulator.
+- **What Claude did:** showed two author names per book, and a default list of `subject:classics`.
+- **What I changed:** I had Claude (1) show only the first author plus "+N more", using the English name when there is one, and (2) sort the default list by most read and use English edition titles.
+- **Why:** with real Open Library data, the second "author" was often a publisher (e.g. "Will Durant, 讀書新聞社"), some names were in another script, the classics list had odd books (_On top of spaghetti_), and some titles weren't in English ("Die Verwandlung"). The tests used tidy fake data, so only the running app showed these problems.
 
-### 2026-12-11 - Book list on Home (searchBooks, BookCard)
+### 6. Rejected passwords made only of spaces
 
-- **What I asked Claude for:** Plan and build a `searchBooks` endpoint (Open Library `search.json` with `fields` and `limit`) mapped to a clean `Book` type, a `BookCard` (cover from covers.openlibrary.org with a placeholder, title, author, year), and a default list on Home with loading, error-with-Retry and empty states.
-- **What Claude produced:** A `Book` type with `toBook`, `getCoverUrl` and `formatAuthors` in `book.ts`. `searchBooks` now uses `transformResponse`, so screens only get `Book[]`. Added a `cover` size to the theme and a `BookCard` that shows a Feather `book` placeholder when there's no cover or the image fails to load. Home now shows "classics" (`subject:classics`) with `Loader`, `ErrorState` + Retry and `EmptyState`. Tapping a card opens Details with the work ID, so the "Open sample book" button is gone. I chose the classics list and tap-to-open when Claude asked. New tests for the mapper, BookCard and Home states; the navigation and auth tests now fake the book search. Typecheck, lint and tests (56) pass. Also checked on the emulator: covers load, and tapping a card opens Details.
-- **What I changed, rejected or corrected, and why:** I had Claude change two things. (1) Author names: the card showed two names, and the second was often not an author (e.g. "Will Durant, 讀書新聞社", where the second is a publisher), and some names were in another script ("孙武 (Sun Tzu)"). Now it shows the first author plus "+N more", and uses the English name in brackets when there is one. (2) The default list: `subject:classics` gave odd books like *On top of spaghetti*, and some titles were not in English ("Die Verwandlung"). Now the list is sorted by most read (`sort=readinglog`) and uses the English edition's title (`lang=en`), so it shows 1984, Pride and Prejudice, Metamorphosis, Crime and Punishment. 62 tests pass, checked on the emulator.
-- **What I learned:** `transformResponse` reshapes API data in one place, so screens never see Open Library's `snake_case` fields. When a new screen starts fetching data, older tests that render it also need a fake reply. Jest can time out on the first run after new files are added, because it has to compile them first. Tests with tidy fake data can't show problems in real API data. I had to look at the real app to see them.
-
-### 2026-12-11 - Smart search (debounce + subject chips)
-
-- **What I asked Claude for:** Plan and build the Smart search twist: a `useDebounce(value, delay)` hook (about 400 ms) so the API isn't called on every keystroke, subject filter chips (Fiction, Fantasy, Science, History, Romance, Biography) that combine with the text, a "No books match …" empty state with a Clear filters button, no request for queries shorter than 2 characters, and an explanation of debounce with a timeline.
-- **What Claude produced:** A reusable `src/hooks/useDebounce.ts`. `src/features/books/search.ts` holds the chip list and `buildSearchArgs`, which turns text + subject into one Open Library query (e.g. `dragon subject:fantasy`) or `null` for 1 letter, plus the "No books match" wording. Home now has a search box and a row of chips above the results. It uses RTK Query's `skipToken` to skip short queries and `currentData` so old results never show under a new search. Empty state with **Clear filters**, and a "Keep typing" hint for 1 letter. I chose one chip at a time when Claude asked. New tests for the hook (fake timers), the query builder, and the screen (one request per pause, not one per letter). Typecheck, lint and tests (76) pass, and it was checked on the emulator.
-- **What I changed, rejected or corrected, and why:** _(waiting for your answer)_
-- **What I learned:** A debounce is just a timer that is cancelled and restarted on every keystroke. The `useEffect` cleanup does the cancelling. `skipToken` stops RTK Query from sending a request. `currentData` only holds results for the current search, while `data` keeps the last results.
-
-### 2026-12-11 - Book details screen and favourite heart
-
-- **What I asked Claude for:** Plan and build DetailsScreen: it gets only `workId`, calls a `getWork` endpoint (`/works/{workId}.json`), shows a large cover, title, description (string or object), subjects as chips and a favourite heart in the header, and handles loading, error and missing data.
-- **What Claude produced:** A `getWork` endpoint and `toBookDetails` mapper (description as text or `{ value }`, skips `-1` covers, cleans subjects: no `series:` tags, no duplicates, at most 10). A `favourites` Redux slice with `toggleFavourite` (in memory only; I chose to add saving with redux-persist later). A shared `BookCover` component used by both BookCard (medium) and Details (large). The heart is set in HomeStack's `options` and reads the book from RTK Query's cache. A general 404 message in `apiError.ts`. New tests for the mapper, the slice, `getWork` and the Details screen (91 tests pass). Claude also put back the empty-state code from its backup, because commit 3 of Smart search hadn't been made.
-- **What I changed, rejected or corrected, and why:** _(waiting for your answer)_
-- **What I learned:** An API can send the same field in different shapes, so the mapper has to handle each one. RTK Query shares one cached request between two components that ask for the same data. Feather has no filled heart, so colour shows the favourite state.
-
-### 2026-12-13 - Unit tests (schemas, favourites, useDebounce)
-
-- **What I asked Claude for:** Jest tests for (1) the zod login and register schemas (valid input passes, each invalid case gives the right message), (2) favouritesSlice add/remove/toggle with no duplicates, (3) `useDebounce` only updating after the delay, using fake timers. `npm test` must pass.
-- **What Claude produced:** Claude saw that all three test files already existed and passed, so it planned to fill the gaps instead of starting again. Schemas: minimum-length edge cases, too-short username/password on register, names or email of only spaces, several bad emails (`test.each`), and a check that spaces are trimmed. Favourites: the same book added twice is stored once, adding it again moves it to the top, removing an unknown ID changes nothing, toggling one book leaves others alone, the old state is never changed. useDebounce: unmount cancels the hook's timer, a new delay restarts the timer, works with numbers. Claude's first unmount test failed (`jest.getTimerCount()` also counts React's own timers), so Claude rewrote it to track the hook's own timer ID. Typecheck, lint and tests (121) pass.
-- **What I changed, rejected or corrected, and why:** While writing the tests, Claude found that its earlier password rule accepted a password of only spaces (e.g. 6 spaces) on both login and register. I had Claude fix it so only-spaces passwords are rejected ("Password is required"), without trimming the password, so spaces inside a real password are kept as typed. Claude wrote the failing tests first (3 failed), then fixed `schemas.ts` with a `.refine` check. Typecheck, lint and tests (125) pass.
-- **What I learned:** Fake timers replace every timer, including React's own ones, so a test has to look for the exact timer it cares about. Storing favourites by ID (`Record`) instead of in an array is what makes duplicates impossible.
-
-### 2026-12-13 - Light and dark theme
-
-- **What I asked Claude for:** A light and dark theme built from our tokens, a toggle on Profile, the choice remembered with AsyncStorage, and a check of every screen for hard-coded colours.
-- **What Claude produced:** Claude asked which control I wanted, and I chose three chips (System / Light / Dark, default System). `colors.ts` now has `lightColors` and a matching `darkColors` (contrast checked: all text at least 4.5:1). New `createTheme`, a `ThemeProvider` + `useTheme()` (follows the phone for System), and `makeStyles()`, which replaced `StyleSheet.create` in 16 files so styles change with the theme. A `themeSlice` saved with redux-persist as `persist:theme`. The navigation theme and status bar follow the theme. Profile has an "Appearance" section (chips read as radio buttons by screen readers). Claude removed the fixed `colors` export so the compiler listed every file still using fixed colours; a grep found no hex/rgb colours outside `src/theme`. The old persist test ("only favourites are saved") was updated, because the theme is now saved too. New tests for the slice, palettes, contrast, provider and the Profile setting. Typecheck, lint and tests (141) pass. Checked on the emulator: Home, Details, Favourites and Profile in light and dark, and dark was remembered after closing the app. Login/Register were not checked by eye in dark (they use the same components).
-- **What I changed, rejected or corrected, and why:** _(waiting for your answer)_
-- **What I learned:** _(waiting for your answer)_
-
-## Corrections summary
-
-- **2026-11-29:** Rejected Claude's choice of the deprecated `react-test-renderer` for component tests and had it switch to `@testing-library/react-native`. The new tests check what the user sees (roles, labels, disabled/selected state) instead of internal props.
-- **2026-12-01:** Claude said Login/Register were finished because all 43 tests passed, but the app showed an error when I ran it on the emulator. The cause was zod v4's export syntax, which Metro couldn't bundle without a Babel plugin. Jest didn't catch it because it loads a different build of zod. Lesson: passing tests aren't enough, so I always check the real app too.
-- **2026-12-11:** The first book list passed all its tests, but the real Open Library data showed wrong author names (publishers listed as authors, names in other scripts), odd books in the default list, and non-English titles. I had Claude show only the first author plus "+N more", sort the list by most read, and use English edition titles. The tests used tidy fake data, so only the running app showed these problems.
-- **2026-12-13:** Claude's password rule accepted a password made only of spaces. I chose to reject only-spaces passwords but not trim passwords, so spaces inside a real password still work. Tests were written first to show the bug (3 failed), then the fix made them pass.
+- **What Claude did:** its password rule accepted a password of only spaces (e.g. 6 spaces) on both Login and Register.
+- **What I changed:** I had Claude reject only-spaces passwords with "Password is required", without trimming the password. Claude wrote tests first that showed the bug (3 failed), then fixed `schemas.ts` with a `.refine` check, and the tests passed.
+- **Why:** a password of only spaces shouldn't be allowed. I chose not to trim passwords, so spaces inside a real password (e.g. " my secret ") still work exactly as typed.
