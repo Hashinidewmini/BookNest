@@ -21,10 +21,7 @@ describe('toBookDetails', () => {
           covers: [14625765, 11658206],
           subjects: ['Fiction', 'Fantasy fiction'],
           first_publish_date: '1954',
-          authors: [
-            { author: { key: '/authors/OL26320A' } },
-            { author: {} },
-          ],
+          authors: [{ author: { key: '/authors/OL26320A' } }, { author: {} }],
         },
         'OL27448W',
       ),
@@ -179,7 +176,9 @@ test('cleanAuthorName keeps the English name in brackets only for non-Latin name
 });
 
 test('getCoverUrl builds the Open Library covers URL (medium by default)', () => {
-  expect(getCoverUrl(123)).toBe('https://covers.openlibrary.org/b/id/123-M.jpg');
+  expect(getCoverUrl(123)).toBe(
+    'https://covers.openlibrary.org/b/id/123-M.jpg',
+  );
   expect(getCoverUrl(123, 'L')).toBe(
     'https://covers.openlibrary.org/b/id/123-L.jpg',
   );
@@ -188,7 +187,9 @@ test('getCoverUrl builds the Open Library covers URL (medium by default)', () =>
 test('formatAuthors shows the first author plus how many others', () => {
   expect(formatAuthors([])).toBe('Unknown author');
   expect(formatAuthors(['Jane Austen'])).toBe('Jane Austen');
-  expect(formatAuthors(['Will Durant', '讀書新聞社'])).toBe('Will Durant +1 more');
+  expect(formatAuthors(['Will Durant', '讀書新聞社'])).toBe(
+    'Will Durant +1 more',
+  );
   expect(
     formatAuthors(['Alan Moore', 'Dave Gibbons', 'John Higgins', 'DC Comics']),
   ).toBe('Alan Moore +3 more');

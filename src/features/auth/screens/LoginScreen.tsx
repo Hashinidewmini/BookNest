@@ -8,13 +8,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { Button, FormTextField, Icon } from '../../../components';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
-import {
-  makeStyles,
-  radius,
-  sizes,
-  spacing,
-  useTheme,
-} from '../../../theme';
+import { makeStyles, radius, sizes, spacing, useTheme } from '../../../theme';
 import { useLoginMutation } from '../authApi';
 import { startSession } from '../authSlice';
 import { loginSchema, type LoginForm } from '../schemas';

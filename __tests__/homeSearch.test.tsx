@@ -38,7 +38,9 @@ const classics = {
 
 const dune = {
   numFound: 1,
-  docs: [{ key: '/works/OL893415W', title: 'Dune', author_name: ['Frank Herbert'] }],
+  docs: [
+    { key: '/works/OL893415W', title: 'Dune', author_name: ['Frank Herbert'] },
+  ],
 };
 
 function jsonResponse(body: unknown) {

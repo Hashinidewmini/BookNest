@@ -136,9 +136,7 @@ test('getWork fetches one work by ID and returns clean BookDetails', async () =>
     booksApi.endpoints.getWork.initiate('OL27448W'),
   );
 
-  expect(lastRequest().url).toBe(
-    'https://openlibrary.org/works/OL27448W.json',
-  );
+  expect(lastRequest().url).toBe('https://openlibrary.org/works/OL27448W.json');
   expect(result.data).toEqual({
     id: 'OL27448W',
     title: 'The Lord of the Rings',

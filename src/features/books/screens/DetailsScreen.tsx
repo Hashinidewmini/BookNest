@@ -34,8 +34,13 @@ function useFirstAuthorName(book: BookDetails | undefined) {
 export function DetailsScreen({ route }: { route: DetailsRoute }) {
   const { workId } = route.params;
   const styles = useStyles();
-  const { data: book, isLoading, isError, error, refetch } =
-    useGetWorkQuery(workId);
+  const {
+    data: book,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetWorkQuery(workId);
   const authorName = useFirstAuthorName(book);
 
   if (isLoading) {
@@ -43,9 +48,7 @@ export function DetailsScreen({ route }: { route: DetailsRoute }) {
   }
 
   if (isError || !book) {
-    return (
-      <ErrorState message={getApiErrorMessage(error)} onRetry={refetch} />
-    );
+    return <ErrorState message={getApiErrorMessage(error)} onRetry={refetch} />;
   }
 
   return (

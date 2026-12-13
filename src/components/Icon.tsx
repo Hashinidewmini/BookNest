@@ -21,12 +21,7 @@ type IconProps = {
  * Icons are decorative here, so screen readers skip them;
  * the button or text next to an icon carries the meaning.
  */
-export function Icon({
-  name,
-  size = sizes.icon.md,
-  color,
-  testID,
-}: IconProps) {
+export function Icon({ name, size = sizes.icon.md, color, testID }: IconProps) {
   const { colors } = useTheme();
   return (
     <Feather

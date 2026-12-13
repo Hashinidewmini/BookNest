@@ -2,7 +2,12 @@ import React, { createContext, useContext, useEffect } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 
 import { useAppSelector } from '../app/hooks';
-import { type ColorScheme, lightTheme, type Theme, themes } from './createTheme';
+import {
+  type ColorScheme,
+  lightTheme,
+  type Theme,
+  themes,
+} from './createTheme';
 import { selectThemeMode, type ThemeMode } from './themeSlice';
 
 /**
