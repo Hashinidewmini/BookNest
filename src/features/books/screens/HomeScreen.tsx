@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { skipToken } from '@reduxjs/toolkit/query/react';
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, Text, View } from 'react-native';
 
 import {
   Chip,
@@ -12,7 +12,7 @@ import {
 import { useDebounce } from '../../../hooks/useDebounce';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
-import { spacing, typography } from '../../../theme';
+import { makeStyles, spacing } from '../../../theme';
 import { useSearchBooksQuery } from '../booksApi';
 import { BookCard } from '../components/BookCard';
 import {
@@ -26,6 +26,7 @@ import {
 
 /** Smart search: debounced text search combined with one subject chip. */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
+  const styles = useStyles();
   // What is in the text box right now (changes on every keystroke).
   const [text, setText] = useState('');
   const [subject, setSubject] = useState<Subject | null>(null);
@@ -144,7 +145,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ typography }) => ({
   screen: {
     flex: 1,
   },
@@ -175,4 +176,4 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingTop: spacing.sm,
   },
-});
+}));

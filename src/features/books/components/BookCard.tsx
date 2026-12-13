@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colors, radius, sizes, spacing, typography } from '../../../theme';
+import { makeStyles, radius, sizes, spacing } from '../../../theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { type Book, formatAuthors } from '../book';
 import { BookCover } from './BookCover';
@@ -20,6 +20,7 @@ type BookCardProps = {
  * the heart would also open the book.
  */
 export function BookCard({ book, onPress }: BookCardProps) {
+  const styles = useStyles();
   const authors = formatAuthors(book.authors);
 
   // Screen readers read the whole card as one sentence.
@@ -55,7 +56,7 @@ export function BookCard({ book, onPress }: BookCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -92,4 +93,4 @@ const styles = StyleSheet.create({
   year: {
     ...typography.caption,
   },
-});
+}));

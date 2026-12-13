@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Icon } from '../../../components';
-import { colors, radius, sizes } from '../../../theme';
+import { makeStyles, radius, sizes, useTheme } from '../../../theme';
 import { getCoverUrl } from '../book';
 
 type BookCoverProps = {
@@ -17,6 +17,8 @@ type BookCoverProps = {
  */
 export function BookCover({ coverId, size = 'M' }: BookCoverProps) {
   const [failed, setFailed] = useState(false);
+  const styles = useStyles();
+  const { colors } = useTheme();
   const coverUrl =
     coverId !== null && !failed ? getCoverUrl(coverId, size) : null;
   const style = size === 'L' ? styles.large : styles.medium;
@@ -45,24 +47,26 @@ export function BookCover({ coverId, size = 'M' }: BookCoverProps) {
   );
 }
 
-const base = {
-  borderRadius: radius.sm,
-  // Grey while the image downloads, and behind the placeholder icon.
-  backgroundColor: colors.surfacePressed,
-  alignItems: 'center',
-  justifyContent: 'center',
-} as const;
+const useStyles = makeStyles(({ colors }) => {
+  const base = {
+    borderRadius: radius.sm,
+    // Grey while the image downloads, and behind the placeholder icon.
+    backgroundColor: colors.surfacePressed,
+    alignItems: 'center',
+    justifyContent: 'center',
+  } as const;
 
-const styles = StyleSheet.create({
-  medium: {
-    ...base,
-    width: sizes.cover.width,
-    height: sizes.cover.height,
-  },
-  large: {
-    ...base,
-    width: sizes.coverLarge.width,
-    height: sizes.coverLarge.height,
-    borderRadius: radius.md,
-  },
+  return {
+    medium: {
+      ...base,
+      width: sizes.cover.width,
+      height: sizes.cover.height,
+    },
+    large: {
+      ...base,
+      width: sizes.coverLarge.width,
+      height: sizes.coverLarge.height,
+      borderRadius: radius.md,
+    },
+  };
 });

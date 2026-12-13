@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  KeyboardAvoidingView,
-  ScrollView,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, FormTextField } from '../../../components';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
-import { colors, spacing, typography } from '../../../theme';
+import { makeStyles, spacing } from '../../../theme';
 import { useAddUserMutation, type NewUser } from '../authApi';
 import { registerSchema, type RegisterForm } from '../schemas';
 
@@ -20,6 +15,7 @@ export function RegisterScreen({
   navigation,
 }: AuthStackScreenProps<'Register'>) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   const [addUser] = useAddUserMutation();
 
   const {
@@ -149,7 +145,7 @@ export function RegisterScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   flex: {
     flex: 1,
   },
@@ -165,4 +161,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.error,
   },
-});
+}));

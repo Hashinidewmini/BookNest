@@ -14,14 +14,19 @@ import { authApi } from '../features/auth/authApi';
 import { authReducer } from '../features/auth/authSlice';
 import { booksApi } from '../features/books/booksApi';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
-import { favouritesPersistConfig } from './persist';
+// Imported from the file itself (not '../theme'), so the store doesn't load
+// the theme's React components.
+import { themeReducer } from '../theme/themeSlice';
+import { favouritesPersistConfig, themePersistConfig } from './persist';
 
 const rootReducer = combineReducers({
-  // Slices: data the app owns (who is logged in, which books are favourites).
+  // Slices: data the app owns (who is logged in, which books are favourites,
+  // which theme the user picked).
   auth: authReducer,
-  // Only favourites are wrapped with persistReducer, so only they are saved
-  // to the phone. Auth (token in Keychain) and the API caches are not.
+  // Only favourites and the theme are wrapped with persistReducer, so only they
+  // are saved to the phone. Auth (token in Keychain) and the API caches are not.
   favourites: persistReducer(favouritesPersistConfig, favouritesReducer),
+  theme: persistReducer(themePersistConfig, themeReducer),
   // Each RTK Query API keeps its cache under its own key.
   [authApi.reducerPath]: authApi.reducer,
   [booksApi.reducerPath]: booksApi.reducer,
@@ -57,8 +62,8 @@ export function makeStore(preloadedState?: Partial<RootState>) {
 export const store = makeStore();
 
 /**
- * Starts redux-persist for the app's store: it loads the saved favourites
- * ("rehydrates"), then saves them again whenever they change.
+ * Starts redux-persist for the app's store: it loads the saved favourites and
+ * theme choice ("rehydrates"), then saves them again whenever they change.
  * App.tsx waits for the loading to finish with <PersistGate>.
  */
 export const persistor = persistStore(store);

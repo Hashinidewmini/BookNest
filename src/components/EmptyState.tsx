@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, sizes, spacing, typography } from '../theme';
+import { makeStyles, sizes, spacing, useTheme } from '../theme';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -21,6 +21,8 @@ export function EmptyState({
   action,
   testID,
 }: EmptyStateProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View testID={testID} style={styles.container}>
       <Icon name={icon} size={sizes.icon.xl} color={colors.textMuted} />
@@ -39,7 +41,7 @@ export function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -56,4 +58,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: 'center',
   },
-});
+}));

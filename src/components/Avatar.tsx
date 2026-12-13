@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, radius, sizes, typography } from '../theme';
+import { makeStyles, radius, sizes } from '../theme';
 
 type AvatarProps = {
   firstName: string;
@@ -21,6 +21,7 @@ export function getInitials(firstName: string, lastName: string): string {
  * looks sharp, and always matches the theme.
  */
 export function Avatar({ firstName, lastName }: AvatarProps) {
+  const styles = useStyles();
   return (
     <View
       style={styles.circle}
@@ -33,7 +34,7 @@ export function Avatar({ firstName, lastName }: AvatarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   circle: {
     width: sizes.avatar,
     height: sizes.avatar,
@@ -47,4 +48,4 @@ const styles = StyleSheet.create({
     ...typography.display,
     color: colors.onAccent,
   },
-});
+}));

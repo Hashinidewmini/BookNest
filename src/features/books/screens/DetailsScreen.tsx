@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import { skipToken } from '@reduxjs/toolkit/query';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { Chip, ErrorState, Loader } from '../../../components';
 import type { DetailsParamList } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
-import { colors, spacing, typography } from '../../../theme';
+import { makeStyles, spacing } from '../../../theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { type Book, type BookDetails, toYear } from '../book';
 import { useGetAuthorQuery, useGetWorkQuery } from '../booksApi';
@@ -33,6 +33,7 @@ function useFirstAuthorName(book: BookDetails | undefined) {
  */
 export function DetailsScreen({ route }: { route: DetailsRoute }) {
   const { workId } = route.params;
+  const styles = useStyles();
   const { data: book, isLoading, isError, error, refetch } =
     useGetWorkQuery(workId);
   const authorName = useFirstAuthorName(book);
@@ -140,7 +141,7 @@ export function detailsScreenOptions({
   };
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   content: {
     gap: spacing.xl,
     padding: spacing.lg,
@@ -183,4 +184,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-});
+}));

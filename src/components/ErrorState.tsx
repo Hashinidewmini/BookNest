@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, sizes, spacing, typography } from '../theme';
+import { makeStyles, sizes, spacing, useTheme } from '../theme';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
@@ -17,6 +17,8 @@ export function ErrorState({
   onRetry,
   testID,
 }: ErrorStateProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View testID={testID} style={styles.container}>
       <Icon name="alert-circle" size={sizes.icon.xl} color={colors.error} />
@@ -33,7 +35,7 @@ export function ErrorState({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ typography }) => ({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -45,4 +47,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     textAlign: 'center',
   },
-});
+}));

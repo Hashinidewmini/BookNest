@@ -58,3 +58,58 @@ test('each new value restarts the timer, so only the last one comes out', async 
   // The in-between values were never given back.
   expect(new Set(seen)).toEqual(new Set(['', 'dune']));
 });
+
+test('unmounting cancels the waiting timer', async () => {
+  // React runs its own timers too, so counting all timers isn't enough.
+  // Instead, watch for the hook's own timer (the one with the 400 ms delay).
+  const setSpy = jest.spyOn(globalThis, 'setTimeout');
+  const clearSpy = jest.spyOn(globalThis, 'clearTimeout');
+
+  const { rerender, unmount } = await renderHook(
+    ({ value }: { value: string }) => useDebounce(value, 400),
+    { initialProps: { value: '' } },
+  );
+  await rerender({ value: 'dune' });
+
+  // The ID of the latest 400 ms timer: the one waiting to give back "dune".
+  const delays = setSpy.mock.calls.map(call => call[1]);
+  const timerId = setSpy.mock.results[delays.lastIndexOf(400)]?.value;
+  expect(timerId).toBeDefined();
+  expect(clearSpy).not.toHaveBeenCalledWith(timerId);
+
+  await unmount();
+
+  // The cleanup cleared it, so nothing updates after the screen is gone.
+  expect(clearSpy).toHaveBeenCalledWith(timerId);
+
+  setSpy.mockRestore();
+  clearSpy.mockRestore();
+});
+
+test('a new delay restarts the timer with that delay', async () => {
+  const { result, rerender } = await renderHook(
+    ({ value, delay }: { value: string; delay: number }) =>
+      useDebounce(value, delay),
+    { initialProps: { value: '', delay: 400 } },
+  );
+
+  await rerender({ value: 'dune', delay: 1000 });
+  await wait(400);
+  expect(result.current).toBe(''); // the old 400 ms delay no longer applies
+
+  await wait(600);
+  expect(result.current).toBe('dune'); // 1000 ms in total
+});
+
+test('works with values that are not strings', async () => {
+  const { result, rerender } = await renderHook(
+    ({ value }: { value: number }) => useDebounce(value, 400),
+    { initialProps: { value: 1 } },
+  );
+
+  await rerender({ value: 2 });
+  expect(result.current).toBe(1);
+
+  await wait(400);
+  expect(result.current).toBe(2);
+});

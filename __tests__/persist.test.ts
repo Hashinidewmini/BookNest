@@ -4,6 +4,7 @@ import { persistStorage } from '../src/app/persist';
 import { makeStore, persistor as appPersistor } from '../src/app/store';
 import type { Book } from '../src/features/books/book';
 import { addFavourite } from '../src/features/favourites/favouritesSlice';
+import { setThemeMode } from '../src/theme/themeSlice';
 
 // These tests use the official in-memory AsyncStorage fake (see jest.setup.js),
 // so "saving to the phone" really happens, just in memory.
@@ -52,21 +53,44 @@ beforeEach(async () => {
   await persistStorage.clear();
 });
 
-test('saves only the favourites slice, never the auth token', async () => {
+test('saves only favourites and the theme choice, never the auth token', async () => {
   const store = makeStore({
     auth: { user: emily, token: 'secret-token', status: 'ready' },
   });
   const persistor = await startPersisting(store);
 
   store.dispatch(addFavourite(hobbit));
+  store.dispatch(setThemeMode('dark'));
   // Writes happen a moment later; flush makes them happen now.
   await persistor.flush();
 
-  expect(await persistStorage.getAllKeys()).toEqual(['persist:favourites']);
-  const saved = await persistStorage.getItem('persist:favourites');
-  expect(saved).toContain('The Hobbit');
-  expect(saved).not.toContain('secret-token');
-  expect(saved).not.toContain('emilys');
+  const keys = await persistStorage.getAllKeys();
+  expect([...keys].sort()).toEqual(['persist:favourites', 'persist:theme']);
+
+  const favourites = await persistStorage.getItem('persist:favourites');
+  expect(favourites).toContain('The Hobbit');
+  const theme = await persistStorage.getItem('persist:theme');
+  expect(theme).toContain('dark');
+
+  // Neither saved item contains anything from the login.
+  for (const saved of [favourites, theme]) {
+    expect(saved).not.toContain('secret-token');
+    expect(saved).not.toContain('emilys');
+  }
+});
+
+test('a new store loads the saved theme choice back', async () => {
+  const firstStore = makeStore();
+  const firstPersistor = await startPersisting(firstStore);
+  firstStore.dispatch(setThemeMode('dark'));
+  await firstPersistor.flush();
+
+  // Like reopening the app: starts as "system", then loads "dark".
+  const secondStore = makeStore();
+  expect(secondStore.getState().theme.mode).toBe('system');
+  await startPersisting(secondStore);
+
+  expect(secondStore.getState().theme.mode).toBe('dark');
 });
 
 test('a new store loads the saved favourites back (rehydration)', async () => {

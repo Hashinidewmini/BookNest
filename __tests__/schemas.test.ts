@@ -56,6 +56,37 @@ describe('loginSchema', () => {
       errorsOf(loginSchema, { username: 'emilys', password: 'emilyspass' }),
     ).toEqual({});
   });
+
+  test('exactly the minimum length passes (3 and 6 characters)', () => {
+    expect(
+      errorsOf(loginSchema, { username: 'abc', password: '123456' }),
+    ).toEqual({});
+  });
+
+  test.each(['      ', '          '])(
+    'a password of only spaces (%j) is required',
+    spaces => {
+      expect(
+        errorsOf(loginSchema, { username: 'emilys', password: spaces }),
+      ).toEqual({ password: 'Password is required' });
+    },
+  );
+
+  test('spaces inside a real password are kept exactly as typed', () => {
+    const parsed = loginSchema.parse({
+      username: 'emilys',
+      password: ' my secret ',
+    });
+    expect(parsed.password).toBe(' my secret ');
+  });
+
+  test('spaces around the username are removed', () => {
+    const parsed = loginSchema.parse({
+      username: '  emilys  ',
+      password: 'emilyspass',
+    });
+    expect(parsed.username).toBe('emilys');
+  });
 });
 
 describe('registerSchema', () => {
@@ -83,10 +114,68 @@ describe('registerSchema', () => {
     });
   });
 
-  test('a bad email is rejected', () => {
+  test('names with only spaces are still required', () => {
     expect(
-      errorsOf(registerSchema, { ...validRegister, email: 'ada@' }),
-    ).toEqual({ email: 'Enter a valid email address' });
+      errorsOf(registerSchema, {
+        ...validRegister,
+        firstName: '   ',
+        lastName: '   ',
+      }),
+    ).toEqual({
+      firstName: 'First name is required',
+      lastName: 'Last name is required',
+    });
+  });
+
+  test('a too-short username shows the min length', () => {
+    expect(
+      errorsOf(registerSchema, { ...validRegister, username: 'ab' }),
+    ).toEqual({ username: 'Username must be at least 3 characters' });
+  });
+
+  test('a too-short password shows the min length', () => {
+    expect(
+      errorsOf(registerSchema, {
+        ...validRegister,
+        password: '12345',
+        confirmPassword: '12345',
+      }),
+    ).toEqual({ password: 'Password must be at least 6 characters' });
+  });
+
+  test('a password of only spaces is required on register too', () => {
+    expect(
+      errorsOf(registerSchema, {
+        ...validRegister,
+        password: '      ',
+        confirmPassword: '      ',
+      }),
+    ).toEqual({ password: 'Password is required' });
+  });
+
+  test('an email of only spaces is "required", not "invalid"', () => {
+    expect(
+      errorsOf(registerSchema, { ...validRegister, email: '   ' }),
+    ).toEqual({ email: 'Email is required' });
+  });
+
+  test.each(['ada', 'ada@', '@example.com', 'ada example.com'])(
+    'a bad email (%s) is rejected',
+    email => {
+      expect(errorsOf(registerSchema, { ...validRegister, email })).toEqual({
+        email: 'Enter a valid email address',
+      });
+    },
+  );
+
+  test('spaces around names and email are removed', () => {
+    const parsed = registerSchema.parse({
+      ...validRegister,
+      firstName: '  Ada ',
+      email: ' ada@example.com ',
+    });
+    expect(parsed.firstName).toBe('Ada');
+    expect(parsed.email).toBe('ada@example.com');
   });
 
   test('passwords must match', () => {

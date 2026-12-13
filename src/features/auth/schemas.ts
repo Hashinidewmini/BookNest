@@ -18,9 +18,15 @@ const username = z
   .min(1, 'Username is required')
   .min(MIN_USERNAME, `Username must be at least ${MIN_USERNAME} characters`);
 
+/**
+ * The password is NOT trimmed: spaces can be part of a real password, so
+ * " my secret " is kept exactly as typed. A password of only spaces is
+ * rejected as empty instead, using a check that doesn't change the value.
+ */
 const password = z
   .string()
   .min(1, 'Password is required')
+  .refine(value => value.trim().length > 0, 'Password is required')
   .min(MIN_PASSWORD, `Password must be at least ${MIN_PASSWORD} characters`);
 
 export const loginSchema = z.object({ username, password });

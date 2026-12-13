@@ -1,11 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  KeyboardAvoidingView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,7 +8,13 @@ import { useAppDispatch } from '../../../app/hooks';
 import { Button, FormTextField, Icon } from '../../../components';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
-import { colors, radius, sizes, spacing, typography } from '../../../theme';
+import {
+  makeStyles,
+  radius,
+  sizes,
+  spacing,
+  useTheme,
+} from '../../../theme';
 import { useLoginMutation } from '../authApi';
 import { startSession } from '../authSlice';
 import { loginSchema, type LoginForm } from '../schemas';
@@ -24,6 +24,8 @@ export function LoginScreen({
   route,
 }: AuthStackScreenProps<'Login'>) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const [login] = useLoginMutation();
   // Set when the user arrives here right after creating an account.
@@ -134,7 +136,7 @@ export function LoginScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   flex: {
     flex: 1,
   },
@@ -165,4 +167,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.error,
   },
-});
+}));

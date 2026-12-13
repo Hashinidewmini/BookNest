@@ -1,7 +1,14 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 
-import { colors, radius, sizes, spacing, typography } from '../theme';
+import {
+  makeStyles,
+  type ColorName,
+  radius,
+  sizes,
+  spacing,
+  useTheme,
+} from '../theme';
 import { Icon, type IconName } from './Icon';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
@@ -16,6 +23,13 @@ type ButtonProps = {
   testID?: string;
 };
 
+/** Which theme colour each variant's text and icon use. */
+const textColorName: Record<ButtonVariant, ColorName> = {
+  primary: 'onPrimary',
+  secondary: 'primary',
+  ghost: 'primary',
+};
+
 export function Button({
   title,
   onPress,
@@ -25,9 +39,13 @@ export function Button({
   disabled = false,
   testID,
 }: ButtonProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   // While loading, the button can't be pressed again (stops double submits).
   const isInactive = disabled || loading;
-  const textColor = isInactive ? colors.onDisabled : textColors[variant];
+  const textColor = isInactive
+    ? colors.onDisabled
+    : colors[textColorName[variant]];
 
   return (
     <Pressable
@@ -39,8 +57,8 @@ export function Button({
       accessibilityState={{ disabled: isInactive, busy: loading }}
       style={({ pressed }) => [
         styles.base,
-        variantStyles[variant],
-        pressed && pressedStyles[variant],
+        styles[variant],
+        pressed && styles[`${variant}Pressed`],
         isInactive && styles.inactive,
       ]}
     >
@@ -56,13 +74,7 @@ export function Button({
   );
 }
 
-const textColors: Record<ButtonVariant, string> = {
-  primary: colors.onPrimary,
-  secondary: colors.primary,
-  ghost: colors.primary,
-};
-
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   base: {
     minHeight: sizes.minTouch,
     minWidth: sizes.minTouch,
@@ -80,9 +92,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.disabled,
     borderColor: colors.disabled,
   },
-});
 
-const variantStyles = StyleSheet.create({
+  // One style per variant...
   primary: {
     backgroundColor: colors.primary,
   },
@@ -94,16 +105,15 @@ const variantStyles = StyleSheet.create({
   ghost: {
     backgroundColor: colors.transparent,
   },
-});
 
-const pressedStyles = StyleSheet.create({
-  primary: {
+  // ...and one for each variant while it is pressed.
+  primaryPressed: {
     backgroundColor: colors.primaryPressed,
   },
-  secondary: {
+  secondaryPressed: {
     backgroundColor: colors.surfacePressed,
   },
-  ghost: {
+  ghostPressed: {
     backgroundColor: colors.surfacePressed,
   },
-});
+}));

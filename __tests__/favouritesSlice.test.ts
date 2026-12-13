@@ -66,6 +66,53 @@ test('toggling adds a book, and toggling again removes it', () => {
   expect(removed.items).toEqual({});
 });
 
+test('adding the same book twice keeps only one copy (no duplicates)', () => {
+  let state = favouritesReducer(empty, addFavourite(hobbit));
+  state = favouritesReducer(state, addFavourite(hobbit));
+
+  expect(Object.keys(state.items)).toEqual([hobbit.id]);
+  expect(selectFavouriteList(asRoot(state))).toHaveLength(1);
+});
+
+test('adding a book again moves it to the top of the list', () => {
+  const now = jest.spyOn(Date, 'now');
+  now.mockReturnValueOnce(1000);
+  let state = favouritesReducer(empty, addFavourite(hobbit));
+  now.mockReturnValueOnce(2000);
+  state = favouritesReducer(state, addFavourite(dune));
+  now.mockReturnValueOnce(3000);
+  state = favouritesReducer(state, addFavourite(hobbit));
+
+  const titles = selectFavouriteList(asRoot(state)).map(book => book.title);
+  expect(titles).toEqual(['The Hobbit', 'Dune']);
+});
+
+test('removing a book that is not a favourite changes nothing', () => {
+  const added = favouritesReducer(empty, addFavourite(hobbit));
+
+  const after = favouritesReducer(added, removeFavourite('OL1W'));
+
+  expect(after).toEqual(added);
+});
+
+test('toggling one book leaves the other favourites alone', () => {
+  let state = favouritesReducer(empty, addFavourite(hobbit));
+  state = favouritesReducer(state, addFavourite(dune));
+
+  state = favouritesReducer(state, toggleFavourite(hobbit));
+
+  expect(Object.keys(state.items)).toEqual([dune.id]);
+});
+
+test('the reducer never changes the old state (it makes a new one)', () => {
+  const added = favouritesReducer(empty, addFavourite(hobbit));
+
+  favouritesReducer(added, removeFavourite(hobbit.id));
+
+  expect(empty.items).toEqual({});
+  expect(added.items[hobbit.id]).toMatchObject(hobbit);
+});
+
 test('selectIsFavourite checks one book', () => {
   const state = asRoot(favouritesReducer(empty, addFavourite(hobbit)));
 

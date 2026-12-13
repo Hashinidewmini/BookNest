@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { Icon, type IconName } from '../components';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabsParamList } from './types';
@@ -27,6 +27,7 @@ const FavouritesTabIcon = makeTabIcon('heart');
 const ProfileTabIcon = makeTabIcon('user');
 
 export function MainTabs() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{

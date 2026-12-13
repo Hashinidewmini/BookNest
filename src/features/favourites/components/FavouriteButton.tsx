@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { Icon } from '../../../components';
-import { colors, radius, sizes } from '../../../theme';
+import { makeStyles, radius, sizes, useTheme } from '../../../theme';
 import type { Book } from '../../books/book';
 import { selectIsFavourite, toggleFavourite } from '../favouritesSlice';
 
@@ -24,6 +24,8 @@ type FavouriteButtonProps = {
  */
 export function FavouriteButton({ book, id, testID }: FavouriteButtonProps) {
   const dispatch = useAppDispatch();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const isFavourite = useAppSelector(state => selectIsFavourite(state, id));
 
   return (
@@ -47,7 +49,7 @@ export function FavouriteButton({ book, id, testID }: FavouriteButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // At least 44×44 so it's easy to tap (accessibility rule).
   button: {
     minWidth: sizes.minTouch,
@@ -59,4 +61,4 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.surfacePressed,
   },
-});
+}));

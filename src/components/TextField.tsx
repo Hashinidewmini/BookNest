@@ -1,13 +1,7 @@
 import React, { useState, type ComponentRef, type Ref } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius, sizes, spacing, typography } from '../theme';
+import { makeStyles, radius, sizes, spacing, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 
 type TextFieldProps = TextInputProps & {
@@ -30,6 +24,8 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
+  const styles = useStyles();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -68,7 +64,7 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, typography }) => ({
   container: {
     gap: spacing.xs,
   },
@@ -102,4 +98,4 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.error,
   },
-});
+}));

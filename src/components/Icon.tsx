@@ -4,7 +4,7 @@ import {
   type FeatherIconName,
 } from '@react-native-vector-icons/feather/static';
 
-import { colors, sizes } from '../theme';
+import { sizes, useTheme } from '../theme';
 
 /** Any valid Feather icon name, e.g. 'search' or 'book-open'. Typos fail type-checking. */
 export type IconName = FeatherIconName;
@@ -24,14 +24,16 @@ type IconProps = {
 export function Icon({
   name,
   size = sizes.icon.md,
-  color = colors.text,
+  color,
   testID,
 }: IconProps) {
+  const { colors } = useTheme();
   return (
     <Feather
       name={name}
       size={size}
-      color={color}
+      // No colour given: use the theme's text colour (dark or light).
+      color={color ?? colors.text}
       testID={testID}
       accessible={false}
       importantForAccessibility="no"

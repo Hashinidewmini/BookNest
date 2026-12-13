@@ -2,6 +2,7 @@ import { createAsyncStorage } from '@react-native-async-storage/async-storage';
 import type { PersistConfig } from 'redux-persist';
 
 import type { FavouritesState } from '../features/favourites/favouritesSlice';
+import type { ThemeState } from '../theme/themeSlice';
 
 /**
  * Where redux-persist saves data on the phone: an AsyncStorage database
@@ -11,7 +12,7 @@ import type { FavouritesState } from '../features/favourites/favouritesSlice';
 export const persistStorage = createAsyncStorage('booknest');
 
 /**
- * Only the favourites slice is saved. Auth is NOT saved here on purpose:
+ * Only favourites and the theme choice are saved. Auth is NOT saved here on purpose:
  * the login token lives in the Keychain (encrypted), never in AsyncStorage.
  *
  * - `key`: saved as "persist:favourites" in storage.
@@ -19,6 +20,13 @@ export const persistStorage = createAsyncStorage('booknest');
  */
 export const favouritesPersistConfig: PersistConfig<FavouritesState> = {
   key: 'favourites',
+  storage: persistStorage,
+  version: 1,
+};
+
+/** The Appearance choice (System / Light / Dark), saved as "persist:theme". */
+export const themePersistConfig: PersistConfig<ThemeState> = {
+  key: 'theme',
   storage: persistStorage,
   version: 1,
 };
