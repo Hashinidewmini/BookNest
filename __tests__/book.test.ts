@@ -8,6 +8,7 @@ import {
   MAX_SUBJECTS,
   toBook,
   toBookDetails,
+  toYear,
 } from '../src/features/books/book';
 
 describe('toBookDetails', () => {
@@ -20,6 +21,10 @@ describe('toBookDetails', () => {
           covers: [14625765, 11658206],
           subjects: ['Fiction', 'Fantasy fiction'],
           first_publish_date: '1954',
+          authors: [
+            { author: { key: '/authors/OL26320A' } },
+            { author: {} },
+          ],
         },
         'OL27448W',
       ),
@@ -30,6 +35,8 @@ describe('toBookDetails', () => {
       coverId: 14625765,
       subjects: ['Fiction', 'Fantasy fiction'],
       firstPublishDate: '1954',
+      // "/authors/OL26320A" becomes just the ID; the entry without a key is skipped.
+      authorIds: ['OL26320A'],
     });
   });
 
@@ -52,12 +59,26 @@ describe('toBookDetails', () => {
       coverId: null,
       subjects: [],
       firstPublishDate: null,
+      authorIds: [],
     });
   });
 
   test('skips -1 ("no cover") and uses the first real cover', () => {
     expect(toBookDetails({ covers: [-1, 42] }, 'OL1W').coverId).toBe(42);
     expect(toBookDetails({ covers: [-1] }, 'OL1W').coverId).toBeNull();
+  });
+});
+
+describe('toYear', () => {
+  test('finds the year in date text', () => {
+    expect(toYear('1954')).toBe(1954);
+    expect(toYear('October 1, 1954')).toBe(1954);
+  });
+
+  test('gives null when there is no year', () => {
+    expect(toYear('Unknown')).toBeNull();
+    expect(toYear(null)).toBeNull();
+    expect(toYear(undefined)).toBeNull();
   });
 });
 

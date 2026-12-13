@@ -35,6 +35,13 @@ export type WorkResponse = {
   subjects?: string[];
   /** Free text, e.g. "1954" or "October 1, 1954". */
   first_publish_date?: string;
+  /** Links to the authors, e.g. `[{ author: { key: '/authors/OL26320A' } }]`. */
+  authors?: { author?: { key?: string } }[];
+};
+
+/** One author from https://openlibrary.org/authors/{id}.json (only `name`). */
+export type AuthorResponse = {
+  name?: string;
 };
 
 /** Orders Open Library can sort by. `readinglog` = most read by its users. */
@@ -99,7 +106,15 @@ export const booksApi = createApi({
       transformResponse: (work: WorkResponse, _meta, workId) =>
         toBookDetails(work, workId),
     }),
+    // An author's name. A work only links to its authors by ID, so the
+    // Details screen asks for the name separately. `null` if it's missing.
+    getAuthor: builder.query<string | null, string>({
+      query: authorId => `/authors/${encodeURIComponent(authorId)}.json`,
+      transformResponse: (author: AuthorResponse) =>
+        author.name?.trim() || null,
+    }),
   }),
 });
 
-export const { useSearchBooksQuery, useGetWorkQuery } = booksApi;
+export const { useSearchBooksQuery, useGetWorkQuery, useGetAuthorQuery } =
+  booksApi;

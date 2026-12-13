@@ -2,9 +2,9 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { Icon, type IconName } from '../components';
-import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { colors } from '../theme';
+import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabsParamList } from './types';
 
@@ -34,7 +34,7 @@ export function MainTabs() {
         tabBarInactiveTintColor: colors.textMuted,
       }}
     >
-      {/* HomeStack draws its own header, so the tab's header is hidden. */}
+      {/* Tabs that hold a stack hide the tab header: the stack draws its own. */}
       <Tab.Screen
         name="HomeTab"
         component={HomeStack}
@@ -46,8 +46,9 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="Favourites"
-        component={FavouritesScreen}
-        options={{ tabBarIcon: FavouritesTabIcon }}
+        component={FavouritesStack}
+        // FavouritesStack draws its own header too.
+        options={{ headerShown: false, tabBarIcon: FavouritesTabIcon }}
       />
       <Tab.Screen
         name="Profile"

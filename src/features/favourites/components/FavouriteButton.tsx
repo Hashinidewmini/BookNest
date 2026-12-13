@@ -4,27 +4,25 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { Icon } from '../../../components';
 import { colors, radius, sizes } from '../../../theme';
-import {
-  type FavouriteBook,
-  selectIsFavourite,
-  toggleFavourite,
-} from '../favouritesSlice';
+import type { Book } from '../../books/book';
+import { selectIsFavourite, toggleFavourite } from '../favouritesSlice';
 
 type FavouriteButtonProps = {
   /** The book to save. `null` while it's still loading (button disabled). */
-  book: FavouriteBook | null;
+  book: Book | null;
   /** Used to look up the state even before the book has loaded. */
   id: string;
+  testID?: string;
 };
 
 /**
- * Heart button for a screen header. It reads and changes the favourites
- * state itself, so it updates as soon as it's pressed.
+ * Heart button, used on book cards and in the Details header. It reads and
+ * changes the favourites state itself, so it updates as soon as it's pressed.
  *
  * Feather has no filled heart, so the colour shows the state:
  * orange = favourite, grey = not a favourite.
  */
-export function FavouriteButton({ book, id }: FavouriteButtonProps) {
+export function FavouriteButton({ book, id, testID }: FavouriteButtonProps) {
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(state => selectIsFavourite(state, id));
 
@@ -32,6 +30,7 @@ export function FavouriteButton({ book, id }: FavouriteButtonProps) {
     <Pressable
       onPress={book ? () => dispatch(toggleFavourite(book)) : undefined}
       disabled={!book}
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={
         isFavourite ? 'Remove from favourites' : 'Add to favourites'

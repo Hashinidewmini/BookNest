@@ -26,6 +26,8 @@ export type BookDetails = {
   subjects: string[];
   /** Free text such as "1954" or "October 1, 1954". */
   firstPublishDate: string | null;
+  /** Open Library author IDs, e.g. ["OL26320A"]. Names need another request. */
+  authorIds: string[];
 };
 
 export type CoverSize = 'S' | 'M' | 'L';
@@ -43,7 +45,17 @@ export function toBookDetails(work: WorkResponse, id: string): BookDetails {
     coverId: work.covers?.find(coverId => coverId > 0) ?? null,
     subjects: cleanSubjects(work.subjects ?? []),
     firstPublishDate: work.first_publish_date?.trim() || null,
+    // "/authors/OL26320A" → "OL26320A"; entries without a key are skipped.
+    authorIds: (work.authors ?? [])
+      .map(entry => entry.author?.key?.replace('/authors/', '') ?? '')
+      .filter(Boolean),
   };
+}
+
+/** The first 4-digit year in a date text: "October 1, 1954" → 1954. */
+export function toYear(date: string | null | undefined): number | null {
+  const match = date ? /\d{4}/.exec(date) : null;
+  return match ? Number(match[0]) : null;
 }
 
 /**

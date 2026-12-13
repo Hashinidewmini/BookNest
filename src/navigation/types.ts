@@ -16,16 +16,31 @@ export type AuthStackParamList = {
   Register: undefined;
 };
 
-/** The stack inside the Home tab. Details only gets the book's Open Library work ID. */
+/** Details only gets the book's Open Library work ID. */
+export type DetailsParams = { workId: string };
+
+/**
+ * Any stack that has a Details screen. Both Home and Favourites stacks match
+ * this, so the one DetailsScreen can be used in both.
+ */
+export type DetailsParamList = { Details: DetailsParams };
+
+/** The stack inside the Home tab. */
 export type HomeStackParamList = {
   Home: undefined;
-  Details: { workId: string };
+  Details: DetailsParams;
 };
 
-/** Logged-in bottom tabs. HomeTab holds a whole stack, so its params are that stack's params. */
+/** The stack inside the Favourites tab: the saved list, then a book's details. */
+export type FavouritesStackParamList = {
+  FavouritesList: undefined;
+  Details: DetailsParams;
+};
+
+/** Logged-in bottom tabs. A tab that holds a stack takes that stack's params. */
 export type MainTabsParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
-  Favourites: undefined;
+  Favourites: NavigatorScreenParams<FavouritesStackParamList>;
   Profile: undefined;
 };
 
@@ -49,6 +64,14 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
     NativeStackScreenProps<HomeStackParamList, T>,
     MainTabsScreenProps<keyof MainTabsParamList>
   >;
+
+/** Same idea for the Favourites stack (it can also switch tabs, e.g. to Home). */
+export type FavouritesStackScreenProps<
+  T extends keyof FavouritesStackParamList,
+> = CompositeScreenProps<
+  NativeStackScreenProps<FavouritesStackParamList, T>,
+  MainTabsScreenProps<keyof MainTabsParamList>
+>;
 
 // Tells React Navigation about our routes, so even a plain `useNavigation()`
 // call is type-checked. It must be an interface so TypeScript can merge it

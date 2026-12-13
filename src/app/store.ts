@@ -1,14 +1,27 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import {
+  FLUSH,
+  PAUSE,
+  PERSIST,
+  persistReducer,
+  persistStore,
+  PURGE,
+  REGISTER,
+  REHYDRATE,
+} from 'redux-persist';
 
 import { authApi } from '../features/auth/authApi';
 import { authReducer } from '../features/auth/authSlice';
 import { booksApi } from '../features/books/booksApi';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
+import { favouritesPersistConfig } from './persist';
 
 const rootReducer = combineReducers({
   // Slices: data the app owns (who is logged in, which books are favourites).
   auth: authReducer,
-  favourites: favouritesReducer,
+  // Only favourites are wrapped with persistReducer, so only they are saved
+  // to the phone. Auth (token in Keychain) and the API caches are not.
+  favourites: persistReducer(favouritesPersistConfig, favouritesReducer),
   // Each RTK Query API keeps its cache under its own key.
   [authApi.reducerPath]: authApi.reducer,
   [booksApi.reducerPath]: booksApi.reducer,
@@ -30,11 +43,25 @@ export function makeStore(preloadedState?: Partial<RootState>) {
     // The API middleware does the async work: sending requests, caching,
     // and removing cached data that no screen uses any more.
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(authApi.middleware, booksApi.middleware),
+      getDefaultMiddleware({
+        // Redux warns about actions that aren't plain data. redux-persist's own
+        // actions carry functions (for its internal callbacks), which is fine,
+        // so they are skipped in that check.
+        serializableCheck: {
+          ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+        },
+      }).concat(authApi.middleware, booksApi.middleware),
   });
 }
 
 export const store = makeStore();
+
+/**
+ * Starts redux-persist for the app's store: it loads the saved favourites
+ * ("rehydrates"), then saves them again whenever they change.
+ * App.tsx waits for the loading to finish with <PersistGate>.
+ */
+export const persistor = persistStore(store);
 
 /** The store's `dispatch` type, which also accepts thunks and RTK Query actions. */
 export type AppDispatch = typeof store.dispatch;

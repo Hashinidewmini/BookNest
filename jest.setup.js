@@ -26,3 +26,9 @@ jest.mock('react-native-keychain', () => {
     ),
   };
 });
+
+// AsyncStorage is native code too. The library ships an official in-memory
+// fake (including `createAsyncStorage`), so redux-persist works in tests.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest'),
+);

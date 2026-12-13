@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, sizes, spacing, typography } from '../../../theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { type Book, formatAuthors } from '../book';
 import { BookCover } from './BookCover';
 
@@ -10,7 +11,14 @@ type BookCardProps = {
   onPress: () => void;
 };
 
-/** One book in a list: cover on the left, title, author and year on the right. */
+/**
+ * One book in a list: cover on the left, title, author and year in the middle,
+ * and a favourite heart on the right.
+ *
+ * The heart is a separate button *next to* the pressable area, not inside it.
+ * A button inside a button can't be reached by screen readers, and a tap on
+ * the heart would also open the book.
+ */
 export function BookCard({ book, onPress }: BookCardProps) {
   const authors = formatAuthors(book.authors);
 
@@ -20,40 +28,55 @@ export function BookCard({ book, onPress }: BookCardProps) {
     .join(', ');
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      <BookCover coverId={book.coverId} size="M" />
-      <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={2}>
-          {book.title}
-        </Text>
-        <Text style={styles.authors} numberOfLines={1}>
-          {authors}
-        </Text>
-        {book.firstPublishYear !== null ? (
-          <Text style={styles.year}>{book.firstPublishYear}</Text>
-        ) : null}
+    <View style={styles.card}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+      >
+        <BookCover coverId={book.coverId} size="M" />
+        <View style={styles.info}>
+          <Text style={styles.title} numberOfLines={2}>
+            {book.title}
+          </Text>
+          <Text style={styles.authors} numberOfLines={1}>
+            {authors}
+          </Text>
+          {book.firstPublishYear !== null ? (
+            <Text style={styles.year}>{book.firstPublishYear}</Text>
+          ) : null}
+        </View>
+      </Pressable>
+      <View style={styles.heart}>
+        <FavouriteButton id={book.id} book={book} />
       </View>
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
+    alignItems: 'flex-start',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: sizes.borderWidth,
     borderColor: colors.border,
+    // Keeps the pressed colour inside the rounded corners.
+    overflow: 'hidden',
+  },
+  main: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.md,
   },
   pressed: {
     backgroundColor: colors.surfacePressed,
+  },
+  heart: {
+    padding: spacing.xs,
   },
   info: {
     flex: 1,

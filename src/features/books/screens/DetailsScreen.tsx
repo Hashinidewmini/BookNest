@@ -1,28 +1,41 @@
 import React, { useMemo } from 'react';
+import { skipToken } from '@reduxjs/toolkit/query';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Chip, ErrorState, Loader } from '../../../components';
-import type {
-  HomeStackParamList,
-  HomeStackScreenProps,
-} from '../../../navigation/types';
+import type { DetailsParamList } from '../../../navigation/types';
 import { getApiErrorMessage } from '../../../services/apiError';
 import { colors, spacing, typography } from '../../../theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
-import type { FavouriteBook } from '../../favourites/favouritesSlice';
-import { useGetWorkQuery } from '../booksApi';
+import { type Book, type BookDetails, toYear } from '../book';
+import { useGetAuthorQuery, useGetWorkQuery } from '../booksApi';
 import { BookCover } from '../components/BookCover';
+
+type DetailsRoute = RouteProp<DetailsParamList, 'Details'>;
+
+/**
+ * The first author's name, or `undefined` while unknown. Used by both the
+ * screen and the header heart; RTK Query sends only one request for both.
+ * `skipToken` = "don't fetch yet" (no book loaded, or it has no author).
+ */
+function useFirstAuthorName(book: BookDetails | undefined) {
+  const authorId = book?.authorIds[0];
+  const { data } = useGetAuthorQuery(authorId ?? skipToken);
+  return data ?? undefined;
+}
 
 /**
  * One book's details. It gets only the work ID from navigation and fetches
  * the rest itself, so the data is always fresh (and cached by RTK Query).
+ * Both the Home and Favourites stacks show this same screen.
  */
-export function DetailsScreen({ route }: HomeStackScreenProps<'Details'>) {
+export function DetailsScreen({ route }: { route: DetailsRoute }) {
   const { workId } = route.params;
   const { data: book, isLoading, isError, error, refetch } =
     useGetWorkQuery(workId);
+  const authorName = useFirstAuthorName(book);
 
   if (isLoading) {
     return <Loader message="Loading book" />;
@@ -44,6 +57,7 @@ export function DetailsScreen({ route }: HomeStackScreenProps<'Details'>) {
         <Text style={styles.title} accessibilityRole="header">
           {book.title}
         </Text>
+        {authorName ? <Text style={styles.author}>by {authorName}</Text> : null}
         {book.firstPublishDate ? (
           <Text style={styles.meta}>
             First published {book.firstPublishDate}
@@ -78,30 +92,47 @@ export function DetailsScreen({ route }: HomeStackScreenProps<'Details'>) {
 }
 
 /**
- * The heart in the Details header. It asks RTK Query for the same work as the
- * screen. That doesn't send a second request: both share one cached result.
+ * The heart in the Details header. It asks RTK Query for the same work (and
+ * author) as the screen. That doesn't send second requests: they share the
+ * cached results.
  */
 function DetailsFavouriteButton({ workId }: { workId: string }) {
   const { data: book } = useGetWorkQuery(workId);
+  const authorName = useFirstAuthorName(book);
 
-  // What the heart saves. `null` until the book has loaded (button disabled).
-  const favourite = useMemo<FavouriteBook | null>(
+  // What the heart saves: the same small summary a search result has.
+  // `null` until the book has loaded (button disabled).
+  const favourite = useMemo<Book | null>(
     () =>
-      book ? { id: book.id, title: book.title, coverId: book.coverId } : null,
-    [book],
+      book
+        ? {
+            id: book.id,
+            title: book.title,
+            authors: authorName ? [authorName] : [],
+            coverId: book.coverId,
+            firstPublishYear: toYear(book.firstPublishDate),
+          }
+        : null,
+    [book, authorName],
   );
 
-  return <FavouriteButton id={workId} book={favourite} />;
+  return (
+    <FavouriteButton
+      id={workId}
+      book={favourite}
+      testID="details-favourite-button"
+    />
+  );
 }
 
 /**
- * Header options for the Details screen, used by HomeStack.
+ * Header options for the Details screen, used by HomeStack and FavouritesStack.
  * It lives outside any component, so React never sees a new component type.
  */
 export function detailsScreenOptions({
   route,
 }: {
-  route: RouteProp<HomeStackParamList, 'Details'>;
+  route: DetailsRoute;
 }): NativeStackNavigationOptions {
   return {
     title: 'Book details',
@@ -123,6 +154,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
+    textAlign: 'center',
+  },
+  author: {
+    ...typography.body,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   meta: {

@@ -146,7 +146,24 @@ test('getWork fetches one work by ID and returns clean BookDetails', async () =>
     coverId: 14625765,
     subjects: ['Fantasy'],
     firstPublishDate: null,
+    authorIds: [],
   });
+});
+
+test('getAuthor fetches an author by ID and returns just the name', async () => {
+  fetchMock.mockResolvedValueOnce(
+    jsonResponse({ name: ' J.R.R. Tolkien ', birth_date: '3 January 1892' }),
+  );
+  const store = newStore();
+
+  const result = await store.dispatch(
+    booksApi.endpoints.getAuthor.initiate('OL26320A'),
+  );
+
+  expect(lastRequest().url).toBe(
+    'https://openlibrary.org/authors/OL26320A.json',
+  );
+  expect(result.data).toBe('J.R.R. Tolkien');
 });
 
 test('the store has an empty favourites list to start with', () => {

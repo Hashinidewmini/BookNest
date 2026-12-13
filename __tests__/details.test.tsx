@@ -45,9 +45,15 @@ const works: Record<string, unknown> = {
     description: { type: '/type/text', value: 'An epic about a ring.' },
     covers: [14625765],
     subjects: ['Fantasy', 'series:LOTR', 'Middle Earth'],
-    first_publish_date: '1954',
+    first_publish_date: 'October 1, 1954',
+    authors: [{ author: { key: '/authors/OL26320A' } }],
   },
   OL1W: { title: 'Mystery book' },
+};
+
+/** Author names, by author ID. */
+const authors: Record<string, unknown> = {
+  OL26320A: { name: 'J.R.R. Tolkien' },
 };
 
 function jsonResponse(body: unknown, status = 200) {
@@ -68,6 +74,12 @@ async function fakeOpenLibrary(request: Request) {
   if (workId) {
     return workId in works
       ? jsonResponse(works[workId])
+      : jsonResponse({ error: 'notfound' }, 404);
+  }
+  const authorId = /^\/authors\/(\w+)\.json$/.exec(pathname)?.[1];
+  if (authorId) {
+    return authorId in authors
+      ? jsonResponse(authors[authorId])
       : jsonResponse({ error: 'notfound' }, 404);
   }
   return jsonResponse(searchReply);
@@ -103,14 +115,16 @@ async function openDetails(bookLabel: RegExp) {
   return user;
 }
 
-test('shows the cover, title, description and cleaned subjects', async () => {
+test('shows the cover, title, author, description and cleaned subjects', async () => {
   await openDetails(/^The Lord of the Rings/);
 
   expect(
     await screen.findByRole('header', { name: 'The Lord of the Rings' }),
   ).toBeOnTheScreen();
   expect(screen.getByText('An epic about a ring.')).toBeOnTheScreen();
-  expect(screen.getByText('First published 1954')).toBeOnTheScreen();
+  expect(screen.getByText('First published October 1, 1954')).toBeOnTheScreen();
+  // The author's name comes from a second, small request.
+  expect(await screen.findByText('by J.R.R. Tolkien')).toBeOnTheScreen();
   expect(screen.getByTestId('book-cover').props.source).toEqual({
     uri: 'https://covers.openlibrary.org/b/id/14625765-L.jpg',
   });
@@ -134,6 +148,8 @@ test('missing data shows a placeholder cover, a note and no Subjects', async () 
   expect(screen.getByText('No description available.')).toBeOnTheScreen();
   expect(screen.getByTestId('book-cover-placeholder')).toBeOnTheScreen();
   expect(screen.queryByRole('header', { name: 'Subjects' })).toBeNull();
+  // No author linked, so no "by ..." line.
+  expect(screen.queryByText(/^by /)).toBeNull();
 });
 
 test('an error shows Retry, and Retry loads the book', async () => {
@@ -154,30 +170,30 @@ test('an error shows Retry, and Retry loads the book', async () => {
   ).toBeOnTheScreen();
 });
 
-test('the heart adds the book to favourites and removes it again', async () => {
+test('the header heart saves a book summary with author and year', async () => {
   const user = await openDetails(/^The Lord of the Rings/);
-  await screen.findByRole('header', { name: 'The Lord of the Rings' });
+  await screen.findByText('by J.R.R. Tolkien');
 
-  const addButton = await screen.findByRole('button', {
-    name: 'Add to favourites',
-  });
-  await waitFor(() => expect(addButton).toBeEnabled());
-  await user.press(addButton);
+  // Book cards on Home have hearts too, so pick the header one by its testID.
+  const heart = () => screen.getByTestId('details-favourite-button');
+  expect(heart()).toHaveAccessibleName('Add to favourites');
+  await waitFor(() => expect(heart()).toBeEnabled());
+  await user.press(heart());
 
-  const removeButton = await screen.findByRole('button', {
-    name: 'Remove from favourites',
-  });
-  expect(removeButton).toBeSelected();
+  await waitFor(() => expect(heart()).toBeSelected());
+  expect(heart()).toHaveAccessibleName('Remove from favourites');
   expect(store.getState().favourites.items.OL27448W).toEqual({
     id: 'OL27448W',
     title: 'The Lord of the Rings',
+    authors: ['J.R.R. Tolkien'],
     coverId: 14625765,
+    // The year is taken from "October 1, 1954".
+    firstPublishYear: 1954,
+    addedAt: expect.any(Number),
   });
 
-  await user.press(removeButton);
+  await user.press(heart());
 
-  expect(
-    await screen.findByRole('button', { name: 'Add to favourites' }),
-  ).toBeOnTheScreen();
-  expect(store.getState().favourites.items).toEqual({});
+  await waitFor(() => expect(store.getState().favourites.items).toEqual({}));
+  expect(heart()).toHaveAccessibleName('Add to favourites');
 });
